@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-gold: #c6a46c;
+  --color-gold-light: #dfc79c;
+  --color-gold-soft: #efe3cc;
+  --color-bronze: #8e6d43;
+  --color-ivory: #f5efe6;
+  --color-ivory-warm: #fcfbf8;
+  --color-beige: #e9dfd1;
+  --color-charcoal: #1e1d1b;
+  --color-graphite: #5b564e;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-ivory-warm);
+  color: var(--color-charcoal);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom subtle editorial scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ivory);
+}
+::-webkit-scrollbar-thumb {
+  background: #cbbba2;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold);
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.24em] text-bronze;
+  }
+
+  .editorial-heading {
+    @apply font-serif font-normal tracking-[-0.015em] text-charcoal;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full bg-charcoal px-7 py-3.5 text-[12px] font-medium uppercase tracking-[0.18em] text-ivory-warm transition-all duration-300 hover:bg-bronze-deep hover:shadow-editorial focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-warm;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full border border-charcoal/25 bg-transparent px-7 py-3.5 text-[12px] font-medium uppercase tracking-[0.18em] text-charcoal transition-all duration-300 hover:border-gold hover:bg-gold-soft/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-warm;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full bg-gold px-7 py-3.5 text-[12px] font-medium uppercase tracking-[0.18em] text-charcoal transition-all duration-300 hover:bg-gold-light hover:shadow-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal;
+  }
+
+  .btn-outline-light {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full border border-ivory-warm/35 bg-transparent px-7 py-3.5 text-[12px] font-medium uppercase tracking-[0.18em] text-ivory-warm transition-all duration-300 hover:border-gold hover:bg-ivory-warm/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal;
+  }
+
+  .luxury-link {
+    @apply relative inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.18em] text-charcoal transition-colors duration-300 hover:text-bronze;
+  }
+
+  .luxury-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 1px;
+    width: 100%;
+    background-color: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .luxury-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .editorial-divider {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-gold/50 to-transparent;
+  }
+
+  .container-editorial {
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+  }
+}
+
+/* Soft subtle paper texture */
+.paper-surface {
+  background-color: var(--color-ivory-warm);
+  background-image: radial-gradient(rgba(142, 109, 67, 0.055) 0.75px, transparent 0.75px);
+  background-size: 26px 26px;
+}
+
+/* Subtle decorative vertical hairlines */
+.ornament-diamond {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--color-gold);
+  transform: rotate(45deg);
+  display: inline-block;
+}
