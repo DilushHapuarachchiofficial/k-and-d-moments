@@ -146,7 +146,10 @@ export function Footer() {
           <p>
             © {year} {SITE_CONFIG.brandName} · {SITE_CONFIG.parentBusiness}. All rights reserved.
           </p>
-          <p className="tracking-[0.08em]">Crafted with quiet precision in Sri Lanka</p>
+          <p className="tracking-[0.06em]">
+            Designed &amp; Developed by{' '}
+            <span className="font-medium text-gold-light">{SITE_CONFIG.parentBusiness}</span>
+          </p>
         </div>
       </div>
     </footer>

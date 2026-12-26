@@ -4,13 +4,11 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageTransition } from '../components/PageTransition.jsx';
 import { SectionHeading } from '../components/SectionHeading.jsx';
-import { useAudio } from '../hooks/useAudio.jsx';
 import { useCatalog } from '../hooks/useCatalog.jsx';
 import { formatLKR } from '../utils/currency.js';
 
 export function Packages() {
   const { packages, categories } = useCatalog();
-  const { playChime } = useAudio();
   const [selectedCategoryId, setSelectedCategoryId] = useState('all');
   const [openCompareIds, setOpenCompareIds] = useState({});
 
@@ -50,7 +48,6 @@ export function Packages() {
   }, [categoryGroups, selectedCategoryId]);
 
   const toggleCompare = (catId) => {
-    playChime(700);
     setOpenCompareIds((prev) => ({ ...prev, [catId]: !prev[catId] }));
   };
 
@@ -69,10 +66,7 @@ export function Packages() {
           <div className="mt-12 flex flex-wrap justify-center gap-2 border-y border-beige py-5">
             <button
               type="button"
-              onClick={() => {
-                playChime(720);
-                setSelectedCategoryId('all');
-              }}
+              onClick={() => setSelectedCategoryId('all')}
               className={`rounded-full border px-5 py-2 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors ${
                 selectedCategoryId === 'all'
                   ? 'border-charcoal bg-charcoal text-gold-light'
@@ -89,10 +83,7 @@ export function Packages() {
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => {
-                    playChime(720);
-                    setSelectedCategoryId(cat.id);
-                  }}
+                  onClick={() => setSelectedCategoryId(cat.id)}
                   className={`rounded-full border px-4 py-2 text-[11.5px] font-medium transition-colors ${
                     selectedCategoryId === cat.id
                       ? 'border-gold bg-gold-soft/75 text-bronze-deep'

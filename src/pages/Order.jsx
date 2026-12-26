@@ -16,7 +16,6 @@ import {
 import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageTransition } from '../components/PageTransition.jsx';
-import { useAudio } from '../hooks/useAudio.jsx';
 import { useCatalog } from '../hooks/useCatalog.jsx';
 import { useOrders } from '../hooks/useOrders.jsx';
 import { formatLKR } from '../utils/currency.js';
@@ -43,7 +42,6 @@ function createIdempotencyKey() {
 export function Order() {
   const { categories, templates, packages } = useCatalog();
   const { submitOrder } = useOrders();
-  const { playChime } = useAudio();
   const [searchParams] = useSearchParams();
 
   const activeCategories = useMemo(
@@ -119,14 +117,12 @@ export function Order() {
   }, [activePackages, categoryId, selectedTemplate]);
 
   const goTo = (nextStep) => {
-    playChime(740);
     setSubmitError('');
     setStep(nextStep);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectCategory = (cat) => {
-    playChime(698);
     setCategoryId(cat.id);
     if (selectedTemplate && selectedTemplate.categoryId !== cat.id) {
       setTemplateId('');
@@ -136,7 +132,6 @@ export function Order() {
   };
 
   const handleSelectTemplate = (tpl) => {
-    playChime(740);
     setTemplateId(tpl.id);
     if (!categoryId) setCategoryId(tpl.categoryId);
     setPackageId('');
@@ -144,7 +139,6 @@ export function Order() {
   };
 
   const handleSelectPackage = (pkg) => {
-    playChime(784);
     setPackageId(pkg.id);
     goTo(4);
   };
@@ -206,7 +200,6 @@ export function Order() {
         packageName: selectedPackage?.name || 'Package',
         packagePriceLkr: Number(selectedPackage?.priceLkr || 0),
       });
-      playChime(880);
       setConfirmation(result);
       setStep(7);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -222,7 +215,6 @@ export function Order() {
     setDownloading(true);
     try {
       await downloadOrderReceiptImage(confirmation);
-      playChime(820);
     } catch {
       // ignore download error gracefully
     } finally {
@@ -247,7 +239,7 @@ export function Order() {
   };
 
   const inputClass = (hasError) =>
-    `w-full border bg-white px-4 py-3 text-[14.5px] text-charcoal placeholder:text-graphite-muted/60 transition-colors focus:outline-none focus:ring-1 ${
+    `w-full border bg-white px-4 py-3.5 text-[16px] text-charcoal placeholder:text-graphite-muted/60 transition-colors focus:outline-none focus:ring-1 sm:py-3 sm:text-[14.5px] ${
       hasError
         ? 'border-status-rose focus:border-status-rose focus:ring-status-rose'
         : 'border-beige-muted focus:border-gold focus:ring-gold'
@@ -255,73 +247,113 @@ export function Order() {
 
   return (
     <PageTransition>
-      <section className="paper-surface min-h-[85vh] pb-24 pt-32 lg:pb-28 lg:pt-40">
+      <section className="paper-surface min-h-[85vh] pb-20 pt-24 sm:pb-24 sm:pt-32 lg:pb-28 lg:pt-40">
         <div className="container-editorial max-w-5xl">
           {/* Header */}
           <div className="text-center">
-            <p className="eyebrow">No Account Required · Guest Order</p>
-            <h1 className="mt-3 font-serif text-4xl font-normal text-charcoal sm:text-5xl">
+            <p className="eyebrow">No Account Required</p>
+            <h1 className="mt-2 font-serif text-[2.4rem] font-normal leading-tight text-charcoal sm:mt-3 sm:text-5xl">
               Place Your <span className="italic text-bronze">Order</span>
             </h1>
-            <p className="mx-auto mt-3 max-w-xl text-[14.5px] leading-relaxed text-graphite">
-              Select your digital invitation or thank you card, choose a package, and share your
-              contact details. Our studio will reach out personally to confirm everything.
+            <p className="mx-auto mt-2.5 max-w-xl text-[13.5px] leading-relaxed text-graphite sm:mt-3 sm:text-[14.5px]">
+              Choose your design, pick a package, and share two contact numbers.
             </p>
           </div>
 
-          {/* Step Indicator */}
+          {/* Step Indicator: sleek progress bar on mobile, full stepper on tablet/desktop */}
           {step < 7 && (
-            <div className="mt-10 overflow-x-auto pb-2">
-              <ol className="mx-auto flex min-w-[540px] max-w-3xl items-center justify-between gap-2">
-                {STEPS.slice(0, 6).map((s, idx) => {
-                  const done = step > s.id;
-                  const active = step === s.id;
-                  const canJump = done;
-                  return (
-                    <li key={s.id} className="flex flex-1 items-center">
-                      <button
-                        type="button"
-                        disabled={!canJump}
-                        onClick={() => canJump && goTo(s.id)}
-                        className={`flex flex-col items-center gap-1.5 transition-opacity ${
-                          canJump ? 'cursor-pointer' : 'cursor-default'
-                        }`}
-                      >
-                        <span
-                          className={`flex h-8 w-8 items-center justify-center rounded-full border text-[11px] font-medium transition-colors ${
-                            done
-                              ? 'border-gold bg-gold text-charcoal'
-                              : active
-                                ? 'border-charcoal bg-charcoal text-gold-light'
-                                : 'border-beige-muted bg-ivory-warm text-graphite-muted'
+            <div className="mt-7 sm:mt-10">
+              {/* Mobile Progress Bar */}
+              <div className="sm:hidden">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-bronze">
+                      Step {step} of 6
+                    </p>
+                    <p className="font-serif text-xl text-charcoal">
+                      {STEPS[step - 1]?.label}
+                    </p>
+                  </div>
+                  {step > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => goTo(step - 1)}
+                      className="inline-flex items-center gap-1 rounded-full border border-beige-muted bg-ivory-warm px-3.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-charcoal active:border-gold"
+                    >
+                      <ArrowLeft className="h-3 w-3" /> Back
+                    </button>
+                  )}
+                </div>
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-beige">
+                  <div
+                    className="h-full rounded-full bg-gold transition-all duration-300"
+                    style={{ width: `${(step / 6) * 100}%` }}
+                  />
+                </div>
+                {(selectedCategory || selectedTemplate) && step >= 2 && step <= 3 && (
+                  <p className="mt-2.5 truncate text-[11.5px] text-graphite">
+                    Selected:{' '}
+                    <span className="font-medium text-charcoal">
+                      {selectedCategory?.title}
+                      {selectedTemplate && step === 3 ? ` · ${selectedTemplate.name}` : ''}
+                    </span>
+                  </p>
+                )}
+              </div>
+
+              {/* Desktop/Tablet Stepper */}
+              <div className="hidden overflow-x-auto pb-2 sm:block">
+                <ol className="mx-auto flex min-w-[540px] max-w-3xl items-center justify-between gap-2">
+                  {STEPS.slice(0, 6).map((s, idx) => {
+                    const done = step > s.id;
+                    const active = step === s.id;
+                    const canJump = done;
+                    return (
+                      <li key={s.id} className="flex flex-1 items-center">
+                        <button
+                          type="button"
+                          disabled={!canJump}
+                          onClick={() => canJump && goTo(s.id)}
+                          className={`flex flex-col items-center gap-1.5 transition-opacity ${
+                            canJump ? 'cursor-pointer' : 'cursor-default'
                           }`}
                         >
-                          {done ? <Check className="h-3.5 w-3.5" /> : s.id}
-                        </span>
-                        <span
-                          className={`whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.16em] ${
-                            active || done ? 'text-charcoal' : 'text-graphite-muted'
-                          }`}
-                        >
-                          {s.label}
-                        </span>
-                      </button>
-                      {idx < 5 && (
-                        <span
-                          className={`mx-2 mb-5 h-px flex-1 ${
-                            step > s.id ? 'bg-gold' : 'bg-beige-muted'
-                          }`}
-                        />
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
+                          <span
+                            className={`flex h-8 w-8 items-center justify-center rounded-full border text-[11px] font-medium transition-colors ${
+                              done
+                                ? 'border-gold bg-gold text-charcoal'
+                                : active
+                                  ? 'border-charcoal bg-charcoal text-gold-light'
+                                  : 'border-beige-muted bg-ivory-warm text-graphite-muted'
+                            }`}
+                          >
+                            {done ? <Check className="h-3.5 w-3.5" /> : s.id}
+                          </span>
+                          <span
+                            className={`whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.16em] ${
+                              active || done ? 'text-charcoal' : 'text-graphite-muted'
+                            }`}
+                          >
+                            {s.label}
+                          </span>
+                        </button>
+                        {idx < 5 && (
+                          <span
+                            className={`mx-2 mb-5 h-px flex-1 ${
+                              step > s.id ? 'bg-gold' : 'bg-beige-muted'
+                            }`}
+                          />
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
             </div>
           )}
 
           {/* Step Body */}
-          <div className="mt-10">
+          <div className="mt-7 sm:mt-10">
             <AnimatePresence mode="wait">
               {/* STEP 1: CATEGORY */}
               {step === 1 && (
@@ -332,15 +364,12 @@ export function Order() {
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <div className="mb-6">
-                    <h2 className="font-serif text-3xl text-charcoal">
-                      1. Choose an Event <span className="italic text-bronze">Category</span>
+                  <div className="mb-5 sm:mb-6">
+                    <h2 className="font-serif text-[1.7rem] text-charcoal sm:text-3xl">
+                      Choose an Event <span className="italic text-bronze">Category</span>
                     </h2>
-                    <p className="mt-1 text-[13.5px] text-graphite">
-                      Select the occasion for your digital invitation or digital thank you card.
-                    </p>
                   </div>
-                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                     {activeCategories.map((cat) => {
                       const active = cat.id === categoryId;
                       return (
@@ -354,14 +383,18 @@ export function Order() {
                               : 'border-beige-muted bg-ivory-warm hover:border-gold hover:shadow-card'
                           }`}
                         >
-                          <div className="aspect-[4/3] w-full overflow-hidden bg-beige/40">
+                          <div className="relative aspect-[3/4] w-full overflow-hidden bg-beige/40 sm:aspect-[4/3]">
                             <img
                               src={cat.coverImage}
                               alt={cat.title}
                               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                             />
+                            <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-transparent to-transparent sm:hidden" />
+                            <h3 className="absolute inset-x-2.5 bottom-2.5 font-serif text-[16.5px] leading-snug text-ivory-warm sm:hidden">
+                              {cat.title}
+                            </h3>
                           </div>
-                          <div className="flex flex-1 flex-col p-4">
+                          <div className="hidden flex-1 flex-col p-4 sm:flex">
                             <h3 className="font-serif text-xl leading-snug text-charcoal">
                               {cat.title}
                             </h3>
@@ -610,7 +643,7 @@ export function Order() {
                         className="h-full min-h-[220px] w-full object-cover"
                       />
                     </div>
-                    <div className="flex flex-col justify-between p-7 sm:col-span-7">
+                    <div className="flex flex-col justify-between p-5 sm:col-span-7 sm:p-7">
                       <div className="space-y-4">
                         <div>
                           <p className="text-[10.5px] uppercase tracking-[0.22em] text-bronze">
@@ -645,18 +678,18 @@ export function Order() {
                         </div>
                       </div>
 
-                      <div className="mt-7 flex flex-wrap items-center gap-3">
+                      <div className="mt-6 flex flex-col-reverse gap-2.5 sm:mt-7 sm:flex-row sm:items-center sm:gap-3">
                         <button
                           type="button"
                           onClick={() => goTo(3)}
-                          className="btn-secondary flex-1"
+                          className="btn-secondary w-full sm:flex-1"
                         >
                           <ArrowLeft className="h-4 w-4" /> Edit Selection
                         </button>
                         <button
                           type="button"
                           onClick={() => goTo(5)}
-                          className="btn-primary flex-1"
+                          className="btn-primary w-full sm:flex-1"
                         >
                           Continue <ArrowRight className="h-4 w-4" />
                         </button>
@@ -686,7 +719,7 @@ export function Order() {
 
                   <form
                     onSubmit={handleContinueFromDetails}
-                    className="mt-6 space-y-5 border border-beige-muted bg-ivory-warm p-6 sm:p-8"
+                    className="mt-5 space-y-5 border border-beige-muted bg-ivory-warm p-5 sm:mt-6 sm:p-8"
                     noValidate
                   >
                     {/* Honeypot (hidden from real users) */}
@@ -713,6 +746,7 @@ export function Order() {
                       <input
                         id="customer-name"
                         type="text"
+                        autoComplete="name"
                         value={customerName}
                         onChange={(e) => {
                           setCustomerName(e.target.value);
@@ -738,6 +772,8 @@ export function Order() {
                         <input
                           id="phone-primary"
                           type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
                           value={phonePrimary}
                           onChange={(e) => {
                             setPhonePrimary(e.target.value);
@@ -762,6 +798,8 @@ export function Order() {
                         <input
                           id="phone-secondary"
                           type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
                           value={phoneSecondary}
                           onChange={(e) => {
                             setPhoneSecondary(e.target.value);
@@ -787,6 +825,8 @@ export function Order() {
                       <input
                         id="customer-email"
                         type="email"
+                        inputMode="email"
+                        autoComplete="email"
                         value={customerEmail}
                         onChange={(e) => {
                           setCustomerEmail(e.target.value);
@@ -826,11 +866,15 @@ export function Order() {
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                      <button type="button" onClick={() => goTo(4)} className="btn-secondary">
+                    <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                      <button
+                        type="button"
+                        onClick={() => goTo(4)}
+                        className="btn-secondary w-full sm:w-auto"
+                      >
                         <ArrowLeft className="h-4 w-4" /> Back
                       </button>
-                      <button type="submit" className="btn-primary">
+                      <button type="submit" className="btn-primary w-full sm:w-auto">
                         Review Summary <ArrowRight className="h-4 w-4" />
                       </button>
                     </div>
@@ -865,7 +909,7 @@ export function Order() {
                     </div>
                   )}
 
-                  <div className="mt-6 space-y-6 border border-gold/45 bg-ivory-warm p-6 sm:p-8">
+                  <div className="mt-5 space-y-6 border border-gold/45 bg-ivory-warm p-5 sm:mt-6 sm:p-8">
                     <div className="grid gap-6 sm:grid-cols-2">
                       <div className="space-y-3 border-b border-beige pb-5 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-6">
                         <p className="text-[10.5px] font-medium uppercase tracking-[0.22em] text-bronze">
@@ -934,12 +978,12 @@ export function Order() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-beige pt-6">
+                    <div className="flex flex-col-reverse gap-2.5 border-t border-beige pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:pt-6">
                       <button
                         type="button"
                         disabled={submitting}
                         onClick={() => goTo(5)}
-                        className="btn-secondary"
+                        className="btn-secondary w-full sm:w-auto"
                       >
                         <ArrowLeft className="h-4 w-4" /> Edit Details
                       </button>
@@ -947,7 +991,7 @@ export function Order() {
                         type="button"
                         disabled={submitting}
                         onClick={handleConfirmOrder}
-                        className="btn-primary min-w-[210px] disabled:opacity-60"
+                        className="btn-primary w-full disabled:opacity-60 sm:w-auto sm:min-w-[210px]"
                       >
                         {submitting ? 'Submitting Order…' : 'Confirm & Place Order'}
                         {!submitting && <Check className="h-4 w-4" />}
@@ -964,7 +1008,7 @@ export function Order() {
                   initial={{ opacity: 0, scale: 0.98, y: 14 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{ duration: 0.45 }}
-                  className="mx-auto max-w-2xl border border-gold bg-ivory-warm p-8 text-center shadow-editorial sm:p-12"
+                  className="mx-auto max-w-2xl border border-gold bg-ivory-warm p-6 text-center shadow-editorial sm:p-12"
                 >
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold bg-gold-soft/60 text-bronze-deep">
                     <CheckCircle2 className="h-7 w-7 stroke-[1.6]" />
@@ -1025,23 +1069,23 @@ export function Order() {
                     </div>
                   </div>
 
-                  <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+                  <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                     <button
                       type="button"
                       disabled={downloading}
                       onClick={handleDownloadReceipt}
-                      className="btn-gold disabled:opacity-60"
+                      className="btn-gold w-full disabled:opacity-60 sm:w-auto"
                     >
                       <Download className="h-4 w-4" />
                       <span>{downloading ? 'Preparing Image…' : 'Download Receipt Image'}</span>
                     </button>
-                    <Link to="/" className="btn-primary">
+                    <Link to="/" className="btn-primary w-full sm:w-auto">
                       Return Home
                     </Link>
                     <button
                       type="button"
                       onClick={handleStartNewOrder}
-                      className="btn-secondary"
+                      className="btn-secondary w-full sm:w-auto"
                     >
                       Place Another Order
                     </button>

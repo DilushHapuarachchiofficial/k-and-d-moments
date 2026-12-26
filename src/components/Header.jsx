@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { useAudio } from '../hooks/useAudio.jsx';
 import { BrandMark } from './BrandMark.jsx';
 
 const NAV_LINKS = [
@@ -17,7 +16,6 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  const { playChime } = useAudio();
 
   const isHomeTop = pathname === '/' && !scrolled && !menuOpen;
 
@@ -44,8 +42,8 @@ export function Header() {
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
           isHomeTop
-            ? 'border-b border-ivory-warm/10 bg-transparent py-5'
-            : 'border-b border-beige bg-ivory-warm/95 py-3.5 shadow-card backdrop-blur-md'
+            ? 'border-b border-ivory-warm/10 bg-transparent py-3.5 sm:py-5'
+            : 'border-b border-beige bg-ivory-warm/95 py-3 shadow-card backdrop-blur-md sm:py-3.5'
         }`}
       >
         <div className="container-editorial flex items-center justify-between gap-4">
@@ -57,7 +55,6 @@ export function Header() {
                 key={link.to}
                 to={link.to}
                 end={link.end}
-                onClick={() => playChime(740)}
                 className={({ isActive }) =>
                   `relative text-[11.5px] font-medium uppercase tracking-[0.2em] transition-colors duration-300 ${
                     isHomeTop
@@ -89,7 +86,6 @@ export function Header() {
           <div className="hidden items-center gap-4 lg:flex">
             <Link
               to="/order"
-              onClick={() => playChime(880)}
               className={`rounded-full px-6 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                 isHomeTop
                   ? 'border border-gold/70 bg-ivory-warm/10 text-ivory-warm backdrop-blur-sm hover:bg-gold hover:text-charcoal'

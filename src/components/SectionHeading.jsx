@@ -21,21 +21,21 @@ export function SectionHeading({
     >
       {eyebrow && (
         <div
-          className={`mb-4 flex items-center gap-3 ${isCenter ? 'justify-center' : 'justify-start'}`}
+          className={`mb-3 flex items-center gap-2.5 sm:mb-4 sm:gap-3 ${isCenter ? 'justify-center' : 'justify-start'}`}
         >
-          <span className={`h-px w-8 ${light ? 'bg-gold/60' : 'bg-gold'}`} />
+          <span className={`h-px w-6 sm:w-8 ${light ? 'bg-gold/60' : 'bg-gold'}`} />
           <span
-            className={`text-[11px] font-medium uppercase tracking-[0.26em] ${
+            className={`text-[10px] font-medium uppercase tracking-[0.22em] sm:text-[11px] sm:tracking-[0.26em] ${
               light ? 'text-gold-light' : 'text-bronze'
             }`}
           >
             {eyebrow}
           </span>
-          {isCenter && <span className={`h-px w-8 ${light ? 'bg-gold/60' : 'bg-gold'}`} />}
+          {isCenter && <span className={`h-px w-6 sm:w-8 ${light ? 'bg-gold/60' : 'bg-gold'}`} />}
         </div>
       )}
       <h2
-        className={`font-serif text-4xl font-normal leading-[1.08] tracking-[-0.015em] sm:text-5xl ${
+        className={`font-serif text-[2.15rem] font-normal leading-[1.08] tracking-[-0.015em] sm:text-5xl ${
           light ? 'text-ivory-warm' : 'text-charcoal'
         }`}
       >
@@ -48,7 +48,7 @@ export function SectionHeading({
       </h2>
       {subtitle && (
         <p
-          className={`mt-5 text-[15px] leading-[1.75] ${
+          className={`mt-3.5 text-[14px] leading-[1.7] sm:mt-5 sm:text-[15px] sm:leading-[1.75] ${
             light ? 'text-ivory/75' : 'text-graphite'
           }`}
         >

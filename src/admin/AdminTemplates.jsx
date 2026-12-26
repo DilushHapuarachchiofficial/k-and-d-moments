@@ -342,14 +342,14 @@ export function AdminTemplates() {
           </AdminField>
 
           <AdminField
-            label="External Live Demo URL (Optional)"
-            hint="Link to a hosted demo invitation if available."
+            label="Live Preview Website Link"
+            hint="Paste your live invitation URL (e.g., https://...). It will display directly inside the Mobile & Wide preview frames on the template preview page."
           >
             <input
               type="url"
               value={form.previewUrl}
               onChange={(e) => setForm((prev) => ({ ...prev, previewUrl: e.target.value }))}
-              placeholder="https://..."
+              placeholder="https://your-live-invitation.vercel.app"
               className={adminInputClass}
             />
           </AdminField>

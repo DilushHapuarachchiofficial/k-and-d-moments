@@ -4,12 +4,10 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageTransition } from '../components/PageTransition.jsx';
 import { SectionHeading } from '../components/SectionHeading.jsx';
-import { useAudio } from '../hooks/useAudio.jsx';
 import { useCatalog } from '../hooks/useCatalog.jsx';
 
 export function Templates() {
   const { categories, templates, packages } = useCatalog();
-  const { playChime } = useAudio();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const activeCategorySlug = searchParams.get('category') || 'all';
@@ -66,7 +64,6 @@ export function Templates() {
   }, [templates, activeCategorySlug, sortMode, query, categoryMap]);
 
   const setCategoryFilter = (slug) => {
-    playChime(720);
     if (slug === 'all') {
       searchParams.delete('category');
       setSearchParams(searchParams, { replace: true });
@@ -122,10 +119,7 @@ export function Templates() {
                 <button
                   key={mode.id}
                   type="button"
-                  onClick={() => {
-                    playChime(760);
-                    setSortMode(mode.id);
-                  }}
+                  onClick={() => setSortMode(mode.id)}
                   className={`rounded-full border px-4 py-2 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors ${
                     sortMode === mode.id
                       ? 'border-charcoal bg-charcoal text-gold-light'
@@ -253,7 +247,6 @@ export function Templates() {
                       <div className="mt-6 flex items-center gap-2.5 border-t border-beige pt-5">
                         <Link
                           to={`/templates/${tpl.slug}`}
-                          onClick={() => playChime(660)}
                           className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-charcoal/20 px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-charcoal transition-colors hover:border-gold hover:bg-gold-soft/40"
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -261,7 +254,6 @@ export function Templates() {
                         </Link>
                         <Link
                           to={`/order?template=${tpl.slug}`}
-                          onClick={() => playChime(820)}
                           className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-charcoal px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-warm transition-colors hover:bg-bronze-deep"
                         >
                           <span>Select</span>

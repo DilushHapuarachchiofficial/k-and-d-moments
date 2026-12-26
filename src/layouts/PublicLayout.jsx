@@ -1,7 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { Footer } from '../components/Footer.jsx';
 import { Header } from '../components/Header.jsx';
-import { SoundToggle } from '../components/SoundToggle.jsx';
 
 export function PublicLayout() {
   return (
@@ -11,7 +10,6 @@ export function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
-      <SoundToggle />
     </div>
   );
 }

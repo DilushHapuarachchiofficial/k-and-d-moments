@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SITE_CONFIG } from '../data/siteConfig.js';
 import { isSupabaseConfigured, supabase } from '../services/supabaseClient.js';
 
@@ -6,7 +6,6 @@ const OrdersContext = createContext(null);
 const LOCAL_ORDERS_KEY = 'kd_moments_orders_v1';
 const LOCAL_SEQ_KEY = 'kd_moments_order_seq_v1';
 const READ_IDS_KEY = 'kd_moments_read_order_ids_v1';
-const SOUND_PREF_KEY = 'kd_moments_admin_alert_sound_v1';
 
 function readLocalOrders() {
   try {
@@ -38,30 +37,6 @@ function nextLocalOrderRef() {
     return `KDM-${String(next).padStart(4, '0')}`;
   } catch {
     return `KDM-${String(Math.floor(1000 + Math.random() * 9000))}`;
-  }
-}
-
-function playNotificationChime() {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
-    const notes = [587.33, 880]; // Gentle luxury two-note chime (D5 -> A5)
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + i * 0.14 + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.5);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + i * 0.14);
-      osc.stop(ctx.currentTime + i * 0.14 + 0.55);
-    });
-  } catch {
-    // Browser autoplay policies may block audio until user gesture
   }
 }
 
@@ -98,29 +73,15 @@ export function OrdersProvider({ children }) {
   const [readOrderIds, setReadOrderIds] = useState(() => readLocalReadIds());
   const [loading, setLoading] = useState(false);
   const [latestAlert, setLatestAlert] = useState(null);
-  const [soundAlertsEnabled, setSoundAlertsEnabled] = useState(() => {
-    try {
-      return localStorage.getItem(SOUND_PREF_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
   const [desktopPermission, setDesktopPermission] = useState(() => {
     if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
     return Notification.permission;
   });
 
-  const soundRef = useRef(soundAlertsEnabled);
-  soundRef.current = soundAlertsEnabled;
-
   // Trigger a live admin notification when a brand-new order arrives
   const triggerIncomingAlert = useCallback((order) => {
     if (!order) return;
     setLatestAlert(order);
-
-    if (soundRef.current) {
-      playNotificationChime();
-    }
 
     if (
       typeof window !== 'undefined' &&
@@ -159,23 +120,6 @@ export function OrdersProvider({ children }) {
       // ignore
     }
   }, [readOrderIds]);
-
-  // Persist sound preference
-  useEffect(() => {
-    try {
-      localStorage.setItem(SOUND_PREF_KEY, String(soundAlertsEnabled));
-    } catch {
-      // ignore
-    }
-  }, [soundAlertsEnabled]);
-
-  const toggleSoundAlerts = useCallback(() => {
-    setSoundAlertsEnabled((prev) => {
-      const next = !prev;
-      if (next) playNotificationChime();
-      return next;
-    });
-  }, []);
 
   const requestDesktopPermission = useCallback(async () => {
     if (typeof window === 'undefined' || !('Notification' in window)) {
@@ -465,13 +409,11 @@ export function OrdersProvider({ children }) {
         unreadCount,
         loading,
         latestAlert,
-        soundAlertsEnabled,
         desktopPermission,
         refreshOrders,
         markOrderAsRead,
         markAllAsRead,
         dismissAlert,
-        toggleSoundAlerts,
         requestDesktopPermission,
         submitOrder,
         updateOrderStatus,

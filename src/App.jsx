@@ -10,7 +10,6 @@ import { AdminSettings } from './admin/AdminSettings.jsx';
 import { AdminTemplates } from './admin/AdminTemplates.jsx';
 import { AdminRoute } from './admin/components/AdminRoute.jsx';
 import { ScrollToTop } from './components/ScrollToTop.jsx';
-import { AudioProvider } from './hooks/useAudio.jsx';
 import { AuthProvider } from './hooks/useAuth.jsx';
 import { CatalogProvider } from './hooks/useCatalog.jsx';
 import { OrdersProvider } from './hooks/useOrders.jsx';
@@ -35,7 +34,6 @@ export default function App() {
       <AuthProvider>
         <CatalogProvider>
           <OrdersProvider>
-            <AudioProvider>
             <ScrollToTop />
             {isAdminPath ? (
               <Routes>
@@ -74,7 +72,6 @@ export default function App() {
                 </Routes>
               </AnimatePresence>
             )}
-            </AudioProvider>
           </OrdersProvider>
         </CatalogProvider>
       </AuthProvider>

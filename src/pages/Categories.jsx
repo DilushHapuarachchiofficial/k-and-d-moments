@@ -4,12 +4,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageTransition } from '../components/PageTransition.jsx';
 import { SectionHeading } from '../components/SectionHeading.jsx';
-import { useAudio } from '../hooks/useAudio.jsx';
 import { useCatalog } from '../hooks/useCatalog.jsx';
 
 export function Categories() {
   const { categories, templates } = useCatalog();
-  const { playChime } = useAudio();
   const [query, setQuery] = useState('');
 
   const activeCategories = [...categories]
@@ -64,7 +62,7 @@ export function Categories() {
               </button>
             </div>
           ) : (
-            <div className="mt-14 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid grid-cols-2 gap-3.5 sm:mt-14 sm:gap-7 lg:grid-cols-4">
               {filtered.map((category, idx) => {
                 const count = templates.filter(
                   (t) => t.isActive && t.categoryId === category.id
@@ -73,30 +71,32 @@ export function Categories() {
                 return (
                   <motion.div
                     key={category.id}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.45, delay: Math.min(idx * 0.05, 0.3) }}
                     className="group"
                   >
                     <Link
                       to={`/templates?category=${category.slug}`}
-                      onClick={() => playChime(698)}
                       className="flex h-full flex-col overflow-hidden border border-beige-muted bg-ivory-warm transition-all duration-500 hover:border-gold hover:shadow-editorial"
                     >
-                      <div className="relative aspect-[4/5] overflow-hidden bg-beige/40">
+                      <div className="relative aspect-[3/4] overflow-hidden bg-beige/40 sm:aspect-[4/5]">
                         <img
                           src={category.coverImage}
                           alt={category.title}
                           loading="lazy"
                           className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-charcoal/55 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-80" />
-                        <span className="absolute left-4 top-4 bg-ivory-warm/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-charcoal backdrop-blur-sm">
-                          {count} {count === 1 ? 'Template' : 'Templates'}
+                        <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-85 sm:opacity-60" />
+                        <span className="absolute left-2.5 top-2.5 bg-ivory-warm/90 px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.16em] text-charcoal backdrop-blur-sm sm:left-4 sm:top-4 sm:px-2.5 sm:py-1 sm:text-[10px]">
+                          {count} {count === 1 ? 'Design' : 'Designs'}
                         </span>
+                        <h2 className="absolute inset-x-3 bottom-3 font-serif text-[18px] leading-snug text-ivory-warm sm:hidden">
+                          {category.title}
+                        </h2>
                       </div>
 
-                      <div className="flex flex-1 flex-col p-6">
+                      <div className="hidden flex-1 flex-col p-6 sm:flex">
                         <h2 className="font-serif text-[25px] leading-snug text-charcoal transition-colors group-hover:text-bronze-deep">
                           {category.title}
                         </h2>

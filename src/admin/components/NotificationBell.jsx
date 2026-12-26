@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, BellRing, CheckCheck, Monitor, Volume2, VolumeX } from 'lucide-react';
+import { Bell, BellRing, CheckCheck, Monitor } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useOrders } from '../../hooks/useOrders.jsx';
@@ -10,11 +10,9 @@ export function NotificationBell() {
     orders,
     readOrderIds,
     unreadCount,
-    soundAlertsEnabled,
     desktopPermission,
     markOrderAsRead,
     markAllAsRead,
-    toggleSoundAlerts,
     requestDesktopPermission,
   } = useOrders();
 
@@ -148,41 +146,27 @@ export function NotificationBell() {
             </div>
 
             {/* Alert Controls Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-beige bg-ivory px-4 py-2.5 text-[11px]">
-              <button
-                type="button"
-                onClick={toggleSoundAlerts}
-                className={`inline-flex items-center gap-1.5 font-medium transition-colors ${
-                  soundAlertsEnabled ? 'text-bronze-deep' : 'text-graphite hover:text-charcoal'
-                }`}
-              >
-                {soundAlertsEnabled ? (
-                  <Volume2 className="h-3.5 w-3.5 text-bronze" />
+            {desktopPermission !== 'unsupported' && (
+              <div className="flex items-center justify-end border-t border-beige bg-ivory px-4 py-2.5 text-[11px]">
+                {desktopPermission !== 'granted' ? (
+                  <button
+                    type="button"
+                    onClick={requestDesktopPermission}
+                    className="inline-flex items-center gap-1.5 font-medium text-bronze hover:text-bronze-deep"
+                  >
+                    <Monitor className="h-3.5 w-3.5" />
+                    <span>
+                      {desktopPermission === 'denied' ? 'Alerts Blocked' : 'Enable Desktop Alerts'}
+                    </span>
+                  </button>
                 ) : (
-                  <VolumeX className="h-3.5 w-3.5" />
-                )}
-                <span>{soundAlertsEnabled ? 'Alert Chime On' : 'Alert Chime Off'}</span>
-              </button>
-
-              {desktopPermission !== 'unsupported' && desktopPermission !== 'granted' && (
-                <button
-                  type="button"
-                  onClick={requestDesktopPermission}
-                  className="inline-flex items-center gap-1.5 font-medium text-bronze hover:text-bronze-deep"
-                >
-                  <Monitor className="h-3.5 w-3.5" />
-                  <span>
-                    {desktopPermission === 'denied' ? 'Alerts Blocked' : 'Enable Desktop Alerts'}
+                  <span className="inline-flex items-center gap-1 text-status-sage">
+                    <Monitor className="h-3.5 w-3.5" />
+                    <span>Desktop Alerts On</span>
                   </span>
-                </button>
-              )}
-              {desktopPermission === 'granted' && (
-                <span className="inline-flex items-center gap-1 text-status-sage">
-                  <Monitor className="h-3.5 w-3.5" />
-                  <span>Desktop Alerts On</span>
-                </span>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

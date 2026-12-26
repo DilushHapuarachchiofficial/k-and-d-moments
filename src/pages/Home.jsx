@@ -14,9 +14,9 @@ import {
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { PageTransition } from '../components/PageTransition.jsx';
+import { PetalRain } from '../components/PetalRain.jsx';
 import { SectionHeading } from '../components/SectionHeading.jsx';
 import { SITE_CONFIG } from '../data/siteConfig.js';
-import { useAudio } from '../hooks/useAudio.jsx';
 import { useCatalog } from '../hooks/useCatalog.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -78,7 +78,9 @@ const WHY_CHOOSE = [
 export function Home() {
   const heroRef = useRef(null);
   const heroBgRef = useRef(null);
-  const { playChime } = useAudio();
+  const heroContentRef = useRef(null);
+  const heroFrameRef = useRef(null);
+  const heroCueRef = useRef(null);
   const { categories, templates, settings } = useCatalog();
 
   const visibleCategories = [...categories]
@@ -111,13 +113,55 @@ export function Home() {
 
       if (heroBgRef.current) {
         gsap.to(heroBgRef.current, {
-          yPercent: 12,
-          scale: 1.06,
+          yPercent: 18,
+          scale: 1.08,
           ease: 'none',
           scrollTrigger: {
             trigger: heroRef.current,
             start: 'top top',
             end: 'bottom top',
+            scrub: 0.5,
+          },
+        });
+      }
+
+      if (heroContentRef.current) {
+        gsap.to(heroContentRef.current, {
+          y: -68,
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: '70% top',
+            scrub: 0.5,
+          },
+        });
+      }
+
+      if (heroFrameRef.current) {
+        gsap.to(heroFrameRef.current, {
+          scale: 1.035,
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: '55% top',
+            scrub: 0.4,
+          },
+        });
+      }
+
+      if (heroCueRef.current) {
+        gsap.to(heroCueRef.current, {
+          opacity: 0,
+          y: 12,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: '22% top',
             scrub: true,
           },
         });
@@ -132,66 +176,75 @@ export function Home() {
       {/* ==================== HERO ==================== */}
       <section
         ref={heroRef}
-        className="relative flex min-h-[100svh] items-end overflow-hidden bg-charcoal pb-16 pt-32 text-ivory-warm sm:items-center sm:pb-20 sm:pt-28"
+        className="relative flex min-h-[100svh] items-center overflow-hidden bg-charcoal pb-14 pt-24 text-ivory-warm sm:pb-20 sm:pt-28"
       >
         {/* Background Editorial Photography + Luxury Gradient Scrim */}
         <div className="absolute inset-0 overflow-hidden">
-          <img
-            ref={heroBgRef}
-            src="/images/hero-suite.jpg"
-            alt="Luxury digital invitation and thank you card aesthetic by K & D Moments"
-            className="h-full w-full scale-[1.02] object-cover object-center opacity-70"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-charcoal/90 via-charcoal/65 to-charcoal/35" />
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-charcoal/45" />
+          <div ref={heroBgRef} className="h-full w-full">
+            <img
+              src="/images/hero-suite.jpg"
+              alt="Luxury digital invitation and thank you card aesthetic by K & D Moments"
+              className="hero-cover-drift h-full w-full object-cover object-center opacity-70 sm:opacity-72"
+            />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/55 to-charcoal/88 sm:bg-gradient-to-r sm:from-charcoal/90 sm:via-charcoal/65 sm:to-charcoal/35" />
+          <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-charcoal/40" />
         </div>
 
-        {/* Subtle Architectural Hairline Framing */}
-        <div className="pointer-events-none absolute inset-x-5 bottom-6 top-24 hidden border border-gold/15 lg:inset-x-10 lg:block" />
+        {/* Delicate Matching Flower Petal Rain */}
+        <PetalRain />
 
-        <div className="container-editorial relative z-10">
-          <div className="max-w-3xl">
-            <div className="hero-reveal mb-6 flex items-center gap-3.5">
-              <span className="hero-line h-px w-10 bg-gold" />
-              <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-gold-light">
+        {/* Subtle Architectural Hairline Framing */}
+        <div
+          ref={heroFrameRef}
+          className="pointer-events-none absolute inset-x-4 bottom-8 top-20 border border-gold/15 lg:inset-x-10 lg:bottom-10 lg:top-24"
+        />
+
+        <div ref={heroContentRef} className="container-editorial relative z-10 pb-8 sm:pb-10">
+          <div className="mx-auto max-w-3xl text-center sm:mx-0 sm:text-left">
+            <div className="hero-reveal mb-5 flex items-center justify-center gap-3 sm:mb-6 sm:justify-start sm:gap-3.5">
+              <span className="hero-line hidden h-px w-10 bg-gold sm:inline-block" />
+              <p className="text-[9.5px] font-medium uppercase tracking-[0.22em] text-gold-light sm:text-[11px] sm:tracking-[0.28em]">
                 {SITE_CONFIG.brandSubtitle}
               </p>
             </div>
 
-            <h1 className="hero-reveal font-serif text-[clamp(3.2rem,7.2vw,6.2rem)] font-normal leading-[0.98] tracking-[-0.02em] text-ivory-warm">
+            <h1 className="hero-reveal font-serif text-[clamp(2.9rem,9.5vw,6.2rem)] font-normal leading-[1.02] tracking-[-0.02em] text-ivory-warm sm:leading-[0.98]">
               Celebrations, <br />
               Artfully <span className="italic text-gold-light">Invited</span>
             </h1>
 
-            <p className="hero-reveal mt-7 max-w-xl text-[15px] leading-[1.85] text-ivory/80 sm:text-[16px]">
+            {/* Concise, airy line on mobile; fuller editorial intro on tablet/desktop */}
+            <p className="hero-reveal mx-auto mt-5 max-w-[300px] text-[14px] leading-[1.7] text-ivory/80 sm:hidden">
+              Bespoke digital invitations &amp; thank you cards crafted for every celebration.
+            </p>
+            <p className="hero-reveal mt-7 hidden max-w-xl text-[16px] leading-[1.85] text-ivory/80 sm:block">
               Bespoke digital invitations and digital thank you cards designed for weddings,
               homecomings, engagements, birthdays, and celebrations across Sri Lanka — effortless to
               share on every screen.
             </p>
 
-            <div className="hero-reveal mt-10 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+            <div className="hero-reveal mx-auto mt-9 flex max-w-[280px] flex-col gap-3 sm:mx-0 sm:mt-10 sm:max-w-none sm:flex-row sm:items-center sm:gap-3.5">
               <Link
                 to="/templates"
-                onClick={() => playChime(784)}
-                className="btn-gold group"
+                className="btn-gold group w-full py-3.5 text-[11px] sm:w-auto sm:text-[12px]"
               >
                 <span>Explore Templates</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1 sm:h-4 sm:w-4" />
               </Link>
               <Link
                 to="/categories"
-                onClick={() => playChime(659)}
-                className="btn-outline-light"
+                className="btn-outline-light w-full py-3.5 text-[11px] sm:w-auto sm:text-[12px]"
               >
                 Explore Categories
               </Link>
             </div>
 
-            <div className="hero-reveal mt-12 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-ivory-warm/15 pt-6 text-[11px] uppercase tracking-[0.2em] text-ivory/60">
+            <div className="hero-reveal mt-10 hidden flex-wrap items-center gap-x-8 gap-y-3 border-t border-ivory-warm/15 pt-6 text-[11px] uppercase tracking-[0.2em] text-ivory/60 sm:mt-12 sm:flex">
               <span>No Account Required</span>
-              <span className="hidden h-1 w-1 rounded-full bg-gold/70 sm:inline-block" />
+              <span className="h-1 w-1 rounded-full bg-gold/70" />
               <span>Sri Lanka · LKR</span>
-              <span className="hidden h-1 w-1 rounded-full bg-gold/70 sm:inline-block" />
+              <span className="h-1 w-1 rounded-full bg-gold/70" />
               <span>Bespoke Motion Design</span>
             </div>
           </div>
@@ -199,37 +252,50 @@ export function Home() {
 
         {/* Quiet Scroll Cue */}
         <motion.div
+          ref={heroCueRef}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.2, duration: 0.8 }}
-          className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-ivory/50 md:flex"
+          className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1.5 text-ivory/55 sm:bottom-8"
         >
-          <span className="text-[9.5px] uppercase tracking-[0.28em]">Scroll</span>
-          <span className="h-8 w-px bg-gradient-to-b from-gold to-transparent" />
+          <span className="text-[9px] uppercase tracking-[0.28em]">Scroll</span>
+          <motion.span
+            animate={{ scaleY: [0.6, 1, 0.6], opacity: [0.45, 1, 0.45] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            className="h-8 w-px origin-top bg-gradient-to-b from-gold to-transparent"
+          />
         </motion.div>
       </section>
 
       {/* ==================== BRAND PHILOSOPHY STRIP ==================== */}
-      <section className="paper-surface border-b border-beige py-20 lg:py-24">
+      <section className="paper-surface relative z-20 border-b border-beige py-14 sm:py-20 lg:py-24">
+        {/* Shimmering champagne gold top hairline drawing open on scroll */}
+        <motion.div
+          initial={{ scaleX: 0, opacity: 0 }}
+          whileInView={{ scaleX: 1, opacity: 1 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto mb-10 h-px w-24 origin-center bg-gradient-to-r from-transparent via-gold to-transparent sm:mb-12 sm:w-44"
+        />
         <div className="container-editorial">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.7 }}
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto max-w-3xl text-center"
           >
-            <div className="mb-6 flex items-center justify-center gap-4">
-              <span className="h-px w-12 bg-gold/60" />
+            <div className="mb-5 flex items-center justify-center gap-4 sm:mb-6">
+              <span className="h-px w-10 bg-gold/60 sm:w-12" />
               <span className="ornament-diamond" />
-              <span className="h-px w-12 bg-gold/60" />
+              <span className="h-px w-10 bg-gold/60 sm:w-12" />
             </div>
-            <p className="font-serif text-2xl font-normal leading-[1.45] text-charcoal sm:text-3xl lg:text-[2.1rem]">
+            <p className="font-serif text-[1.45rem] font-normal leading-[1.42] text-charcoal sm:text-3xl lg:text-[2.1rem]">
               Every gathering begins long before the doors open — with an{' '}
-              <span className="italic text-bronze">invitation</span> that sets the tone, honours
-              your story, and lingers in memory.
+              <span className="italic text-bronze">invitation</span> that honours your story and
+              lingers in memory.
             </p>
-            <p className="mt-6 text-[11px] font-medium uppercase tracking-[0.28em] text-graphite-muted">
+            <p className="mt-5 text-[10px] font-medium uppercase tracking-[0.24em] text-graphite-muted sm:mt-6 sm:text-[11px] sm:tracking-[0.28em]">
               {SITE_CONFIG.brandName} · {SITE_CONFIG.parentBusiness}
             </p>
           </motion.div>
@@ -237,9 +303,9 @@ export function Home() {
       </section>
 
       {/* ==================== EVENT CATEGORIES ==================== */}
-      <section className="bg-ivory-warm py-24 lg:py-28">
+      <section className="bg-ivory-warm py-16 sm:py-24 lg:py-28">
         <div className="container-editorial">
-          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-end">
             <SectionHeading
               align="left"
               eyebrow="Curated Collections"
@@ -253,34 +319,37 @@ export function Home() {
             </Link>
           </div>
 
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-3.5 sm:mt-14 sm:gap-6 lg:grid-cols-4">
             {visibleCategories.map((category, idx) => (
               <motion.div
                 key={category.id}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.6, delay: (idx % 4) * 0.08 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.55, delay: (idx % 4) * 0.06 }}
                 className="group"
               >
                 <Link
                   to={`/templates?category=${category.slug}`}
-                  onClick={() => playChime(698)}
                   className="flex h-full flex-col overflow-hidden border border-beige bg-ivory transition-all duration-500 hover:border-gold/70 hover:shadow-editorial"
                 >
-                  <div className="relative aspect-[4/5] overflow-hidden bg-beige/40">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-beige/40 sm:aspect-[4/5]">
                     <img
                       src={category.coverImage}
                       alt={category.title}
                       loading="lazy"
                       className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-charcoal/55 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-80" />
-                    <span className="absolute left-4 top-4 bg-ivory-warm/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-charcoal backdrop-blur-sm">
+                    <div className="absolute inset-0 bg-gradient-to-t from-charcoal/65 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-85 sm:opacity-60" />
+                    <span className="absolute left-2.5 top-2.5 bg-ivory-warm/90 px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.18em] text-charcoal backdrop-blur-sm sm:left-4 sm:top-4 sm:px-2.5 sm:py-1 sm:text-[10px]">
                       0{idx + 1}
                     </span>
+                    {/* Clean bottom title overlay on mobile for airy magazine look */}
+                    <h3 className="absolute inset-x-3 bottom-3 font-serif text-[17px] leading-snug text-ivory-warm sm:hidden">
+                      {category.title}
+                    </h3>
                   </div>
-                  <div className="flex flex-1 flex-col p-6">
+                  <div className="hidden flex-1 flex-col p-6 sm:flex">
                     <h3 className="font-serif text-[23px] leading-snug text-charcoal transition-colors group-hover:text-bronze-deep">
                       {category.title}
                     </h3>
@@ -300,9 +369,9 @@ export function Home() {
       </section>
 
       {/* ==================== FEATURED TEMPLATES ==================== */}
-      <section className="bg-ivory py-24 lg:py-28">
+      <section className="bg-ivory py-16 sm:py-24 lg:py-28">
         <div className="container-editorial">
-          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-end">
             <SectionHeading
               align="left"
               eyebrow="Featured Editions"
@@ -316,16 +385,16 @@ export function Home() {
             </Link>
           </div>
 
-          <div className="mt-14 grid gap-8 md:grid-cols-2">
+          <div className="mt-10 grid gap-5 sm:mt-14 sm:gap-8 md:grid-cols-2">
             {featuredTemplates.map((tpl, idx) => {
               const cat = categoryMap[tpl.categoryId];
               return (
                 <motion.article
                   key={tpl.id}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.65, delay: idx * 0.08 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.55, delay: idx * 0.06 }}
                   className="group grid overflow-hidden border border-beige-muted/70 bg-ivory-warm transition-all duration-500 hover:border-gold/70 hover:shadow-editorial sm:grid-cols-12"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden sm:col-span-5 sm:aspect-auto">
@@ -335,31 +404,33 @@ export function Home() {
                       loading="lazy"
                       className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                     />
-                    <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 bg-charcoal/85 px-2.5 py-1 text-[10px] uppercase tracking-[0.2em] text-gold-light backdrop-blur-sm">
+                    <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 bg-charcoal/85 px-2.5 py-1 text-[9.5px] uppercase tracking-[0.18em] text-gold-light backdrop-blur-sm sm:left-4 sm:top-4 sm:text-[10px]">
                       <Sparkles className="h-3 w-3" />
                       Featured
                     </span>
                   </div>
-                  <div className="flex flex-col justify-between p-7 sm:col-span-7">
+                  <div className="flex flex-col justify-between p-5 sm:col-span-7 sm:p-7">
                     <div>
-                      <p className="text-[10.5px] font-medium uppercase tracking-[0.22em] text-bronze">
+                      <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-bronze sm:text-[10.5px] sm:tracking-[0.22em]">
                         {cat?.title || 'Collection'}
                       </p>
-                      <h3 className="mt-2 font-serif text-3xl text-charcoal">{tpl.name}</h3>
-                      <p className="mt-3 text-[14px] leading-[1.75] text-graphite">
+                      <h3 className="mt-1.5 font-serif text-[26px] leading-tight text-charcoal sm:mt-2 sm:text-3xl">
+                        {tpl.name}
+                      </h3>
+                      <p className="mt-2 line-clamp-2 text-[13.5px] leading-[1.65] text-graphite sm:mt-3 sm:line-clamp-none sm:text-[14px] sm:leading-[1.75]">
                         {tpl.shortDescription}
                       </p>
                     </div>
-                    <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-beige pt-5">
+                    <div className="mt-5 flex items-center gap-2.5 border-t border-beige pt-4 sm:mt-7 sm:gap-3 sm:pt-5">
                       <Link
                         to={`/templates/${tpl.slug}`}
-                        className="inline-flex items-center gap-2 rounded-full border border-charcoal/20 px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-charcoal transition-colors hover:border-gold hover:bg-gold-soft/40"
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-charcoal/20 px-4 py-2.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-charcoal transition-colors hover:border-gold hover:bg-gold-soft/40 sm:flex-none sm:px-5 sm:text-[11px]"
                       >
-                        Live Preview
+                        Preview
                       </Link>
                       <Link
                         to={`/order?template=${tpl.slug}`}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-charcoal px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-ivory-warm transition-colors hover:bg-bronze-deep"
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-charcoal px-4 py-2.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-ivory-warm transition-colors hover:bg-bronze-deep sm:flex-none sm:px-5 sm:text-[11px]"
                       >
                         Select
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -374,30 +445,34 @@ export function Home() {
       </section>
 
       {/* ==================== HOW IT WORKS ==================== */}
-      <section className="border-t border-beige bg-ivory-warm py-24 lg:py-28">
+      <section className="border-t border-beige bg-ivory-warm py-16 sm:py-24 lg:py-28">
         <div className="container-editorial">
           <SectionHeading
             eyebrow="The Experience"
             title="How It"
             italicWord="Works"
-            subtitle="Designed to feel effortless from your first browse to the moment you share your invitation with loved ones."
+            subtitle="Effortless from your first browse to sharing your finished digital design."
           />
 
-          <div className="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-8 sm:mt-16 sm:gap-10 lg:grid-cols-4">
             {HOW_IT_WORKS.map((step, idx) => (
               <motion.div
                 key={step.number}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.6, delay: idx * 0.1 }}
-                className="relative border-t border-gold/50 pt-7"
+                transition={{ duration: 0.55, delay: idx * 0.08 }}
+                className="relative border-t border-gold/50 pt-5 sm:pt-7"
               >
-                <span className="font-serif text-5xl font-normal leading-none text-gold/80">
+                <span className="font-serif text-4xl font-normal leading-none text-gold/80 sm:text-5xl">
                   {step.number}
                 </span>
-                <h3 className="mt-5 font-serif text-2xl text-charcoal">{step.title}</h3>
-                <p className="mt-3 text-[14px] leading-[1.75] text-graphite">{step.description}</p>
+                <h3 className="mt-3 font-serif text-[19px] leading-snug text-charcoal sm:mt-5 sm:text-2xl">
+                  {step.title}
+                </h3>
+                <p className="mt-2 hidden text-[14px] leading-[1.75] text-graphite sm:block">
+                  {step.description}
+                </p>
               </motion.div>
             ))}
           </div>
@@ -405,11 +480,11 @@ export function Home() {
       </section>
 
       {/* ==================== WHY CHOOSE K & D MOMENTS ==================== */}
-      <section className="relative overflow-hidden bg-charcoal py-24 text-ivory-warm lg:py-28">
+      <section className="relative overflow-hidden bg-charcoal py-16 text-ivory-warm sm:py-24 lg:py-28">
         <div className="pointer-events-none absolute -right-40 top-10 h-96 w-96 rounded-full bg-gold/5 blur-3xl" />
         <div className="pointer-events-none absolute -left-40 bottom-10 h-96 w-96 rounded-full bg-bronze/10 blur-3xl" />
 
-        <div className="container-editorial relative z-10 grid items-start gap-14 lg:grid-cols-12">
+        <div className="container-editorial relative z-10 grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-5">
             <SectionHeading
               light
@@ -419,7 +494,7 @@ export function Home() {
               italicWord="K & D Moments"
               subtitle="Backed by K & D Designs, we craft every digital invitation and thank you card exclusively for modern screens — expressive, effortless to share, and unmistakably refined."
             />
-            <div className="mt-9">
+            <div className="mt-7 sm:mt-9">
               <Link to="/order" className="btn-gold">
                 Begin Your Invitation
                 <ArrowRight className="h-4 w-4" />
@@ -427,21 +502,25 @@ export function Home() {
             </div>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:col-span-7">
+          <div className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:col-span-7">
             {WHY_CHOOSE.map(({ icon: Icon, title, description }, idx) => (
               <motion.div
                 key={title}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: idx * 0.08 }}
-                className="border border-ivory-warm/10 bg-ivory-warm/[0.03] p-7 backdrop-blur-sm transition-colors duration-300 hover:border-gold/40"
+                transition={{ duration: 0.5, delay: idx * 0.06 }}
+                className="border border-ivory-warm/10 bg-ivory-warm/[0.03] p-4 backdrop-blur-sm transition-colors duration-300 hover:border-gold/40 sm:p-7"
               >
-                <div className="flex h-11 w-11 items-center justify-center border border-gold/40 text-gold-light">
-                  <Icon className="h-5 w-5 stroke-[1.5]" />
+                <div className="flex h-9 w-9 items-center justify-center border border-gold/40 text-gold-light sm:h-11 sm:w-11">
+                  <Icon className="h-4 w-4 stroke-[1.5] sm:h-5 sm:w-5" />
                 </div>
-                <h3 className="mt-5 font-serif text-2xl text-ivory-warm">{title}</h3>
-                <p className="mt-2.5 text-[14px] leading-[1.75] text-ivory/65">{description}</p>
+                <h3 className="mt-3.5 font-serif text-[18px] leading-snug text-ivory-warm sm:mt-5 sm:text-2xl">
+                  {title}
+                </h3>
+                <p className="mt-2 hidden text-[14px] leading-[1.75] text-ivory/65 sm:block">
+                  {description}
+                </p>
               </motion.div>
             ))}
           </div>
@@ -449,7 +528,7 @@ export function Home() {
       </section>
 
       {/* ==================== TESTIMONIALS (REAL ONLY) ==================== */}
-      <section className="bg-ivory py-24 lg:py-28">
+      <section className="bg-ivory py-16 sm:py-24 lg:py-28">
         <div className="container-editorial">
           <SectionHeading
             eyebrow="Kind Words"
