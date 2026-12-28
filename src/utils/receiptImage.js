@@ -82,15 +82,32 @@ export async function downloadOrderReceiptImage(confirmation) {
 
   const centerX = width / 2;
 
-  // Brand header bar
   ctx.textAlign = 'center';
-  ctx.fillStyle = colors.charcoal;
-  ctx.font = '500 32px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('K & D Moments', centerX, 118);
+  // Brand header: draw official logo-dark.png cleanly (fallback to text if unavailable)
+  const logoLoaded = await new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = '/images/logo-dark.png';
+  });
 
-  ctx.fillStyle = colors.bronze;
-  ctx.font = '500 12px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('A CREATIVE EXPERIENCE BY K & D DESIGNS', centerX, 146);
+  if (logoLoaded) {
+    const targetH = 82;
+    const targetW = (logoLoaded.naturalWidth / logoLoaded.naturalHeight) * targetH;
+    ctx.drawImage(logoLoaded, centerX - targetW / 2, 74, targetW, targetH);
+    ctx.fillStyle = colors.bronze;
+    ctx.font = '500 11px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText('A CREATIVE EXPERIENCE BY K & D DESIGNS', centerX, 174);
+  } else {
+    ctx.fillStyle = colors.charcoal;
+    ctx.font = '500 32px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('K & D Moments', centerX, 118);
+
+    ctx.fillStyle = colors.bronze;
+    ctx.font = '500 12px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText('A CREATIVE EXPERIENCE BY K & D DESIGNS', centerX, 146);
+  }
 
   // Checkmark circle badge
   const iconY = 218;
