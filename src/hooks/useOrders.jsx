@@ -91,7 +91,7 @@ export function OrdersProvider({ children }) {
       try {
         new Notification(`New Order — ${order.orderRef}`, {
           body: `${order.customerName} · ${order.templateNameSnapshot} (${order.packageNameSnapshot})`,
-          icon: '/icons/favicon.svg',
+          icon: '/icons/favicon-512.png',
           tag: order.orderRef,
         });
       } catch {
