@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS templates (
   preview_image_url TEXT NOT NULL,
   demo_key TEXT DEFAULT '',
   preview_url TEXT DEFAULT '',
+  available_package_ids UUID[] NOT NULL DEFAULT '{}',
   is_featured BOOLEAN NOT NULL DEFAULT false,
   is_active BOOLEAN NOT NULL DEFAULT true,
   sort_order INT NOT NULL DEFAULT 1,
@@ -222,6 +223,9 @@ CREATE POLICY "Admin read order items" ON order_items
 
 CREATE POLICY "Admin read email logs" ON email_logs
   FOR SELECT TO authenticated USING (is_active_admin());
+
+CREATE POLICY "Public read brand settings" ON site_settings
+  FOR SELECT TO anon, authenticated USING (key = 'brand_profile');
 
 CREATE POLICY "Admin manage site settings" ON site_settings
   FOR ALL TO authenticated USING (is_active_admin()) WITH CHECK (is_active_admin());
