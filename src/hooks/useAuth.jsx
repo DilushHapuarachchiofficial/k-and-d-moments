@@ -11,17 +11,20 @@ export function AuthProvider({ children }) {
   const [authMode] = useState(isSupabaseConfigured ? 'supabase' : 'preview');
 
   const fetchAdminProfile = useCallback(async (userId) => {
-    if (!supabase || !userId) return null;
+    if (!supabase || !userId) return { profile: null, reason: 'No active session.' };
     const { data, error } = await supabase
       .from('admin_profiles')
       .select('id, email, full_name, role, is_active')
       .eq('id', userId)
       .maybeSingle();
 
-    if (error || !data || !data.is_active || !['owner', 'admin'].includes(data.role)) {
-      return null;
+    if (error) {
+      return { profile: null, reason: null };
     }
-    return data;
+    if (!data || !data.is_active || !['owner', 'admin'].includes(data.role)) {
+      return { profile: null, reason: null };
+    }
+    return { profile: data, reason: null };
   }, []);
 
   useEffect(() => {
@@ -34,7 +37,7 @@ export function AuthProvider({ children }) {
         } = await supabase.auth.getSession();
 
         if (session?.user) {
-          const adminProf = await fetchAdminProfile(session.user.id);
+          const { profile: adminProf } = await fetchAdminProfile(session.user.id);
           if (active) {
             if (adminProf) {
               setUser(session.user);
@@ -50,7 +53,7 @@ export function AuthProvider({ children }) {
         const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
           if (!active) return;
           if (session?.user) {
-            const adminProf = await fetchAdminProfile(session.user.id);
+            const { profile: adminProf } = await fetchAdminProfile(session.user.id);
             if (adminProf) {
               setUser(session.user);
               setProfile(adminProf);
@@ -125,7 +128,7 @@ export function AuthProvider({ children }) {
           return { error: 'Invalid email or password. Please try again.' };
         }
 
-        const adminProf = await fetchAdminProfile(data.user.id);
+        const { profile: adminProf } = await fetchAdminProfile(data.user.id);
         if (!adminProf) {
           await supabase.auth.signOut();
           return { error: 'This account does not have active administrator access.' };
