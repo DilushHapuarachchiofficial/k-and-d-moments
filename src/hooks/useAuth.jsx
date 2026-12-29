@@ -103,6 +103,25 @@ export function AuthProvider({ children }) {
           password,
         });
         if (error) {
+          const msg = (error.message || '').toLowerCase();
+          if (msg.includes('email not confirmed')) {
+            return {
+              error:
+                'This email is not confirmed yet. In Supabase → Authentication → Users, open this user and confirm the email (or delete and recreate with "Auto Confirm User" checked).',
+            };
+          }
+          if (msg.includes('invalid api key') || msg.includes('jwt')) {
+            return {
+              error:
+                'Supabase API key configuration error. Check VITE_SUPABASE_ANON_KEY and VITE_SUPABASE_URL in Vercel Environment Variables, then Redeploy.',
+            };
+          }
+          if (msg.includes('failed to fetch') || msg.includes('network')) {
+            return {
+              error:
+                'Could not reach Supabase. Verify VITE_SUPABASE_URL starts with https:// and ends with .supabase.co (not the dashboard URL).',
+            };
+          }
           return { error: 'Invalid email or password. Please try again.' };
         }
 
