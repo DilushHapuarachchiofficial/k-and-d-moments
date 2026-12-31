@@ -210,10 +210,11 @@ export function buildOrderNotificationEmail(order) {
 }
 
 export async function sendResendEmail({ to, subject, html, text }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
+  const apiKey = (process.env.RESEND_API_KEY || '').trim().replace(/^["']|["']$/g, '');
+  const from = (process.env.RESEND_FROM_EMAIL || '').trim().replace(/^["']|["']$/g, '');
+  const cleanTo = String(to || '').trim().replace(/^["']|["']$/g, '');
 
-  if (!apiKey || !from) {
+  if (!apiKey || !from || !cleanTo) {
     return {
       ok: false,
       error: 'Resend API key or verified RESEND_FROM_EMAIL is not configured on the server.',
@@ -229,7 +230,7 @@ export async function sendResendEmail({ to, subject, html, text }) {
       },
       body: JSON.stringify({
         from,
-        to: [to],
+        to: [cleanTo],
         subject,
         html,
         text,

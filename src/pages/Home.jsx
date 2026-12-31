@@ -308,13 +308,13 @@ export function Home() {
             </h1>
 
             {/* Concise, airy line on mobile; fuller editorial intro on tablet/desktop */}
-            <p className="hero-reveal mx-auto mt-5 max-w-[300px] text-[14px] leading-[1.7] text-ivory/80 sm:hidden">
-              Bespoke digital invitations &amp; thank you cards crafted for every celebration.
+            <p className="hero-reveal mx-auto mt-5 max-w-[310px] text-[14px] leading-[1.7] text-ivory/80 sm:hidden">
+              Timeless elegance meets modern digital artistry — for every celebration worth
+              remembering.
             </p>
             <p className="hero-reveal mt-7 hidden max-w-xl text-[16px] leading-[1.85] text-ivory/80 sm:block">
-              Bespoke digital invitations and digital thank you cards designed for weddings,
-              homecomings, engagements, birthdays, and celebrations across Sri Lanka — effortless to
-              share on every screen.
+              Where timeless elegance meets modern digital artistry. Thoughtfully designed for every
+              celebration worth remembering.
             </p>
 
             <div className="hero-reveal mx-auto mt-9 flex max-w-[280px] flex-col gap-3 sm:mx-0 sm:mt-10 sm:max-w-none sm:flex-row sm:items-center sm:gap-3.5">
