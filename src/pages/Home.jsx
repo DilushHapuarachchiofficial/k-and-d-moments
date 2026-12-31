@@ -21,7 +21,48 @@ import { useCatalog } from '../hooks/useCatalog.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const HERO_WORDS = ['Invited', 'Crafted', 'Shared', 'Framed', 'Honoured'];
+const HERO_PHRASES = [
+  {
+    top: 'Celebrations,',
+    bottom: 'Artfully',
+    accent: 'Invited',
+    motion: {
+      initial: { y: 42, opacity: 0, filter: 'blur(8px)' },
+      animate: { y: 0, opacity: 1, filter: 'blur(0px)' },
+      exit: { y: -36, opacity: 0, filter: 'blur(8px)' },
+    },
+  },
+  {
+    top: 'Timeless Design,',
+    bottom: 'Gracefully',
+    accent: 'Shared',
+    motion: {
+      initial: { x: -48, opacity: 0, filter: 'blur(7px)' },
+      animate: { x: 0, opacity: 1, filter: 'blur(0px)' },
+      exit: { x: 44, opacity: 0, filter: 'blur(7px)' },
+    },
+  },
+  {
+    top: 'Precious Moments,',
+    bottom: 'Beautifully',
+    accent: 'Crafted',
+    motion: {
+      initial: { scale: 0.92, opacity: 0, filter: 'blur(10px)' },
+      animate: { scale: 1, opacity: 1, filter: 'blur(0px)' },
+      exit: { scale: 1.05, opacity: 0, filter: 'blur(10px)' },
+    },
+  },
+  {
+    top: 'Every Milestone,',
+    bottom: 'Elegantly',
+    accent: 'Honoured',
+    motion: {
+      initial: { x: 48, opacity: 0, filter: 'blur(7px)' },
+      animate: { x: 0, opacity: 1, filter: 'blur(0px)' },
+      exit: { x: -44, opacity: 0, filter: 'blur(7px)' },
+    },
+  },
+];
 
 const HOW_IT_WORKS = [
   {
@@ -97,8 +138,8 @@ export function Home() {
     if (prefersReduced) return;
 
     const timer = window.setInterval(() => {
-      setWordIndex((prev) => (prev + 1) % HERO_WORDS.length);
-    }, 3200);
+      setWordIndex((prev) => (prev + 1) % HERO_PHRASES.length);
+    }, 4600);
 
     return () => window.clearInterval(timer);
   }, []);
@@ -223,23 +264,31 @@ export function Home() {
               </p>
             </div>
 
-            <h1 className="hero-reveal font-serif text-[clamp(2.8rem,9.2vw,6.2rem)] font-normal leading-[1.04] tracking-[-0.02em] text-ivory-warm sm:leading-[1.0]">
-              Celebrations, <br />
-              Artfully{' '}
-              <span className="relative inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
-                <AnimatePresence mode="wait" initial={false}>
+            <h1 className="hero-reveal min-h-[2.25em] font-serif text-[clamp(2.55rem,8.5vw,5.8rem)] font-normal leading-[1.06] tracking-[-0.02em] text-ivory-warm sm:min-h-[2.15em] sm:leading-[1.02]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={HERO_PHRASES[wordIndex].top}
+                  initial={HERO_PHRASES[wordIndex].motion.initial}
+                  animate={HERO_PHRASES[wordIndex].motion.animate}
+                  exit={HERO_PHRASES[wordIndex].motion.exit}
+                  transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
+                  className="block will-change-transform"
+                >
                   <motion.span
-                    key={HERO_WORDS[wordIndex]}
-                    initial={{ y: '85%', opacity: 0, filter: 'blur(4px)' }}
-                    animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
-                    exit={{ y: '-85%', opacity: 0, filter: 'blur(4px)' }}
-                    transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                    className="inline-block italic text-gold-light"
+                    animate={{ y: [0, -4, 0] }}
+                    transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+                    className="block"
                   >
-                    {HERO_WORDS[wordIndex]}
+                    <span className="block">{HERO_PHRASES[wordIndex].top}</span>
+                    <span className="block">
+                      {HERO_PHRASES[wordIndex].bottom}{' '}
+                      <span className="italic text-gold-light">
+                        {HERO_PHRASES[wordIndex].accent}
+                      </span>
+                    </span>
                   </motion.span>
-                </AnimatePresence>
-              </span>
+                </motion.span>
+              </AnimatePresence>
             </h1>
 
             {/* Concise, airy line on mobile; fuller editorial intro on tablet/desktop */}
