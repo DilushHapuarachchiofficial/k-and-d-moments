@@ -57,13 +57,7 @@ export function TemplatePreview() {
   const category = categories.find((c) => c.id === template.categoryId);
   const categoryPkgIds = category?.packageIds?.length ? category.packageIds : null;
   const availablePkgs = packages
-    .filter((p) => {
-      if (!p.isActive) return false;
-      const catMatch = !categoryPkgIds || categoryPkgIds.includes(p.id);
-      const tplMatch =
-        !template.availablePackageIds?.length || template.availablePackageIds.includes(p.id);
-      return catMatch && tplMatch;
-    })
+    .filter((p) => p.isActive && (!categoryPkgIds || categoryPkgIds.includes(p.id)))
     .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
   const isDarkTheme = template.slug.includes('nocturne') || template.slug.includes('laurel');

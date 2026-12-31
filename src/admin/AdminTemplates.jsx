@@ -90,18 +90,6 @@ export function AdminTemplates() {
     setModalOpen(true);
   };
 
-  const togglePackage = (pkgId) => {
-    setForm((prev) => {
-      const exists = prev.availablePackageIds.includes(pkgId);
-      return {
-        ...prev,
-        availablePackageIds: exists
-          ? prev.availablePackageIds.filter((id) => id !== pkgId)
-          : [...prev.availablePackageIds, pkgId],
-      };
-    });
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
     const nextErrors = {};
@@ -140,8 +128,8 @@ export function AdminTemplates() {
             Invitation <span className="italic text-bronze">Templates</span>
           </h1>
           <p className="mt-1.5 text-[14px] text-graphite">
-            Publish digital invitation templates, feature favourites on the homepage, and assign
-            available packages.
+            Publish digital invitation templates and feature favourites on the homepage. Packages
+            are managed automatically from each template&apos;s category.
           </p>
         </div>
         <button type="button" onClick={openCreate} className="btn-primary shrink-0">
@@ -221,8 +209,13 @@ export function AdminTemplates() {
                     {tpl.shortDescription || 'No description added.'}
                   </p>
                   <p className="mt-3 text-[11.5px] text-graphite-muted">
-                    {tpl.availablePackageIds?.length || 0} linked package
-                    {(tpl.availablePackageIds?.length || 0) === 1 ? '' : 's'}
+                    {(() => {
+                      const catPkgIds = cat?.packageIds?.length ? cat.packageIds : null;
+                      const count = packages.filter(
+                        (p) => p.isActive && (!catPkgIds || catPkgIds.includes(p.id))
+                      ).length;
+                      return `${count} package${count === 1 ? '' : 's'} from ${cat?.title || 'category'}`;
+                    })()}
                   </p>
                   <div className="mt-4 flex items-center justify-end gap-2 border-t border-beige pt-4">
                     <button
@@ -354,25 +347,30 @@ export function AdminTemplates() {
             />
           </AdminField>
 
-          <AdminField label="Available Packages">
-            <div className="flex flex-wrap gap-2">
-              {packages.map((pkg) => {
-                const selected = form.availablePackageIds.includes(pkg.id);
-                return (
-                  <button
-                    key={pkg.id}
-                    type="button"
-                    onClick={() => togglePackage(pkg.id)}
-                    className={`rounded-full border px-4 py-1.5 text-[12px] font-medium transition-colors ${
-                      selected
-                        ? 'border-charcoal bg-charcoal text-gold-light'
-                        : 'border-beige-muted bg-white text-graphite hover:border-gold'
-                    }`}
-                  >
-                    {pkg.name}
-                  </button>
+          <AdminField label="Packages for This Template">
+            <div className="border border-beige bg-ivory/70 px-4 py-3 text-[12.5px] text-graphite">
+              {(() => {
+                const selectedCat = categoryMap[form.categoryId];
+                const catPkgIds = selectedCat?.packageIds?.length ? selectedCat.packageIds : null;
+                const inherited = packages.filter(
+                  (p) => p.isActive && (!catPkgIds || catPkgIds.includes(p.id))
                 );
-              })}
+                if (!selectedCat) {
+                  return 'Choose a category above to inherit its packages automatically.';
+                }
+                return (
+                  <>
+                    Inherited automatically from{' '}
+                    <span className="font-medium text-charcoal">{selectedCat.title}</span>:{' '}
+                    <span className="text-bronze-deep">
+                      {inherited.length > 0
+                        ? inherited.map((p) => p.name).join(', ')
+                        : 'No active packages assigned'}
+                    </span>
+                    . Manage this in Admin → Categories.
+                  </>
+                );
+              })()}
             </div>
           </AdminField>
 

@@ -110,14 +110,8 @@ export function Order() {
     const categoryPkgIds = selectedCategory?.packageIds?.length
       ? selectedCategory.packageIds
       : null;
-    return activePackages.filter((pkg) => {
-      const catMatch = !categoryPkgIds || categoryPkgIds.includes(pkg.id);
-      const tplMatch =
-        !selectedTemplate?.availablePackageIds?.length ||
-        selectedTemplate.availablePackageIds.includes(pkg.id);
-      return catMatch && tplMatch;
-    });
-  }, [activePackages, selectedCategory, selectedTemplate]);
+    return activePackages.filter((pkg) => !categoryPkgIds || categoryPkgIds.includes(pkg.id));
+  }, [activePackages, selectedCategory]);
 
   const goTo = (nextStep) => {
     setSubmitError('');

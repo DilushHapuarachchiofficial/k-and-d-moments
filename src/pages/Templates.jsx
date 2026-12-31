@@ -192,13 +192,7 @@ export function Templates() {
                 const cat = categoryMap[tpl.categoryId];
                 const catPkgIds = cat?.packageIds?.length ? cat.packageIds : null;
                 const availablePkgs = Object.values(packageMap)
-                  .filter((p) => {
-                    if (!p?.isActive) return false;
-                    const catMatch = !catPkgIds || catPkgIds.includes(p.id);
-                    const tplMatch =
-                      !tpl.availablePackageIds?.length || tpl.availablePackageIds.includes(p.id);
-                    return catMatch && tplMatch;
-                  })
+                  .filter((p) => p?.isActive && (!catPkgIds || catPkgIds.includes(p.id)))
                   .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
                 return (
