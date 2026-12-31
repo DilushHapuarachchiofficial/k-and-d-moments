@@ -22,47 +22,67 @@ import { useCatalog } from '../hooks/useCatalog.jsx';
 gsap.registerPlugin(ScrollTrigger);
 
 const HERO_PHRASES = [
-  {
-    top: 'Celebrations,',
-    bottom: 'Artfully',
-    accent: 'Invited',
-    motion: {
-      initial: { y: 42, opacity: 0, filter: 'blur(8px)' },
-      animate: { y: 0, opacity: 1, filter: 'blur(0px)' },
-      exit: { y: -36, opacity: 0, filter: 'blur(8px)' },
-    },
-  },
-  {
-    top: 'Timeless Design,',
-    bottom: 'Gracefully',
-    accent: 'Shared',
-    motion: {
-      initial: { x: -48, opacity: 0, filter: 'blur(7px)' },
-      animate: { x: 0, opacity: 1, filter: 'blur(0px)' },
-      exit: { x: 44, opacity: 0, filter: 'blur(7px)' },
-    },
-  },
-  {
-    top: 'Precious Moments,',
-    bottom: 'Beautifully',
-    accent: 'Crafted',
-    motion: {
-      initial: { scale: 0.92, opacity: 0, filter: 'blur(10px)' },
-      animate: { scale: 1, opacity: 1, filter: 'blur(0px)' },
-      exit: { scale: 1.05, opacity: 0, filter: 'blur(10px)' },
-    },
-  },
-  {
-    top: 'Every Milestone,',
-    bottom: 'Elegantly',
-    accent: 'Honoured',
-    motion: {
-      initial: { x: 48, opacity: 0, filter: 'blur(7px)' },
-      animate: { x: 0, opacity: 1, filter: 'blur(0px)' },
-      exit: { x: -44, opacity: 0, filter: 'blur(7px)' },
-    },
-  },
+  { top: 'Celebrations,', bottom: 'Artfully', accent: 'Invited' },
+  { top: 'Timeless Design,', bottom: 'Gracefully', accent: 'Shared' },
+  { top: 'Precious Moments,', bottom: 'Beautifully', accent: 'Crafted' },
+  { top: 'Every Milestone,', bottom: 'Elegantly', accent: 'Honoured' },
 ];
+
+const heroContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.045,
+      delayChildren: 0.05,
+    },
+  },
+  exit: {
+    transition: {
+      staggerChildren: 0.028,
+      staggerDirection: 1,
+    },
+  },
+};
+
+const heroLetterVariants = {
+  hidden: { opacity: 0, y: 12, filter: 'blur(4px)' },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: {
+      duration: 0.65,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: -10,
+    filter: 'blur(4px)',
+    transition: {
+      duration: 0.42,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+function renderAnimatedWords(text, extraClass = '') {
+  const words = text.split(' ');
+  return words.map((word, wIdx) => (
+    <span key={`${word}-${wIdx}`} className={`inline-block whitespace-nowrap ${extraClass}`}>
+      {Array.from(word).map((char, cIdx) => (
+        <motion.span
+          key={`${wIdx}-${cIdx}`}
+          variants={heroLetterVariants}
+          className="inline-block will-change-transform"
+        >
+          {char}
+        </motion.span>
+      ))}
+      {wIdx < words.length - 1 && <span className="inline-block">&nbsp;</span>}
+    </span>
+  ));
+}
 
 const HOW_IT_WORKS = [
   {
@@ -139,7 +159,7 @@ export function Home() {
 
     const timer = window.setInterval(() => {
       setWordIndex((prev) => (prev + 1) % HERO_PHRASES.length);
-    }, 4600);
+    }, 6400);
 
     return () => window.clearInterval(timer);
   }, []);
@@ -265,28 +285,24 @@ export function Home() {
             </div>
 
             <h1 className="hero-reveal min-h-[2.25em] font-serif text-[clamp(2.55rem,8.5vw,5.8rem)] font-normal leading-[1.06] tracking-[-0.02em] text-ivory-warm sm:min-h-[2.15em] sm:leading-[1.02]">
-              <AnimatePresence mode="wait" initial={false}>
+              <AnimatePresence mode="wait">
                 <motion.span
-                  key={HERO_PHRASES[wordIndex].top}
-                  initial={HERO_PHRASES[wordIndex].motion.initial}
-                  animate={HERO_PHRASES[wordIndex].motion.animate}
-                  exit={HERO_PHRASES[wordIndex].motion.exit}
-                  transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
-                  className="block will-change-transform"
+                  key={wordIndex}
+                  variants={heroContainerVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  className="block"
+                  aria-label={`${HERO_PHRASES[wordIndex].top} ${HERO_PHRASES[wordIndex].bottom} ${HERO_PHRASES[wordIndex].accent}`}
                 >
-                  <motion.span
-                    animate={{ y: [0, -4, 0] }}
-                    transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
-                    className="block"
-                  >
-                    <span className="block">{HERO_PHRASES[wordIndex].top}</span>
-                    <span className="block">
-                      {HERO_PHRASES[wordIndex].bottom}{' '}
-                      <span className="italic text-gold-light">
-                        {HERO_PHRASES[wordIndex].accent}
-                      </span>
-                    </span>
-                  </motion.span>
+                  <span className="block" aria-hidden="true">
+                    {renderAnimatedWords(HERO_PHRASES[wordIndex].top)}
+                  </span>
+                  <span className="block" aria-hidden="true">
+                    {renderAnimatedWords(HERO_PHRASES[wordIndex].bottom)}
+                    <span className="inline-block">&nbsp;</span>
+                    {renderAnimatedWords(HERO_PHRASES[wordIndex].accent, 'italic text-gold-light pr-[0.06em]')}
+                  </span>
                 </motion.span>
               </AnimatePresence>
             </h1>
