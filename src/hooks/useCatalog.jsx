@@ -488,8 +488,9 @@ export function CatalogProvider({ children }) {
           .single();
 
         if (error || !inserted) {
-          setStorageWarning(error?.message || 'Could not save package to Supabase.');
-          return;
+          const msg = error?.message || 'Could not save package to Supabase.';
+          setStorageWarning(msg);
+          return { error: msg };
         }
 
         if (features.length) {
@@ -510,7 +511,8 @@ export function CatalogProvider({ children }) {
           );
         }
         await loadRemote();
-        return;
+        setStorageWarning('');
+        return { error: null };
       }
 
       setPackages((prev) => {
@@ -573,8 +575,9 @@ export function CatalogProvider({ children }) {
 
         const { error } = await supabase.from('packages').update(dbPatch).eq('id', id);
         if (error) {
-          setStorageWarning(error.message || 'Could not update package in Supabase.');
-          return;
+          const msg = error.message || 'Could not update package in Supabase.';
+          setStorageWarning(msg);
+          return { error: msg };
         }
 
         if (payload.features !== undefined) {
@@ -603,7 +606,8 @@ export function CatalogProvider({ children }) {
           }
         }
         await loadRemote();
-        return;
+        setStorageWarning('');
+        return { error: null };
       }
 
       setPackages((prev) =>

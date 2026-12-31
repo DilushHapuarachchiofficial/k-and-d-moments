@@ -131,7 +131,7 @@ export function AdminPackages() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = {};
     if (!form.name.trim()) nextErrors.name = 'Package name is required.';
@@ -162,13 +162,20 @@ export function AdminPackages() {
       features: form.features.map((f) => f.trim()).filter(Boolean),
     };
 
-    if (editing) {
-      updatePackage(editing.id, payload);
-      showToast(`Updated "${form.name.trim()}" package.`);
-    } else {
-      addPackage(payload);
-      showToast(`Added "${form.name.trim()}" package.`);
+    const result = editing
+      ? await updatePackage(editing.id, payload)
+      : await addPackage(payload);
+
+    if (result?.error) {
+      showToast(result.error, 'error');
+      return;
     }
+
+    showToast(
+      editing
+        ? `Updated "${form.name.trim()}" package.`
+        : `Added "${form.name.trim()}" package.`
+    );
     setModalOpen(false);
   };
 
