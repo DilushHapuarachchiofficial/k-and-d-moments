@@ -479,55 +479,71 @@ export function Home() {
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:mt-14 sm:gap-8 md:grid-cols-2">
+          <div
+            className={`mt-10 grid gap-3.5 sm:mt-12 sm:gap-6 ${
+              featuredTemplates.length === 1
+                ? 'mx-auto max-w-xs'
+                : featuredTemplates.length === 2
+                  ? 'mx-auto max-w-[740px] grid-cols-2'
+                  : featuredTemplates.length === 3
+                    ? 'mx-auto max-w-5xl grid-cols-2 lg:grid-cols-3'
+                    : 'grid-cols-2 lg:grid-cols-4'
+            }`}
+          >
             {featuredTemplates.map((tpl, idx) => {
               const cat = categoryMap[tpl.categoryId];
               return (
                 <motion.article
                   key={tpl.id}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.55, delay: idx * 0.06 }}
-                  className="group grid overflow-hidden border border-beige-muted/70 bg-ivory-warm transition-all duration-500 hover:border-gold/70 hover:shadow-editorial sm:grid-cols-12"
+                  transition={{ duration: 0.5, delay: idx * 0.06 }}
+                  className="group flex h-full flex-col overflow-hidden border border-beige-muted/80 bg-ivory-warm transition-all duration-500 hover:border-gold/70 hover:shadow-editorial"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden sm:col-span-5 sm:aspect-auto">
+                  <Link
+                    to={`/templates/${tpl.slug}`}
+                    className="relative aspect-[4/5] w-full overflow-hidden bg-beige/40"
+                    aria-label={`Preview ${tpl.name}`}
+                  >
                     <img
                       src={tpl.previewImage}
                       alt={`${tpl.name} digital invitation template preview`}
                       loading="lazy"
-                      className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                      className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                     />
-                    <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 bg-charcoal/85 px-2.5 py-1 text-[9.5px] uppercase tracking-[0.18em] text-gold-light backdrop-blur-sm sm:left-4 sm:top-4 sm:text-[10px]">
-                      <Sparkles className="h-3 w-3" />
+                    <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 bg-charcoal/85 px-2 py-0.5 text-[8.5px] font-medium uppercase tracking-[0.16em] text-gold-light backdrop-blur-sm sm:left-3 sm:top-3 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[9.5px]">
+                      <Sparkles className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                       Featured
                     </span>
-                  </div>
-                  <div className="flex flex-col justify-between p-5 sm:col-span-7 sm:p-7">
-                    <div>
-                      <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-bronze sm:text-[10.5px] sm:tracking-[0.22em]">
-                        {cat?.title || 'Collection'}
-                      </p>
-                      <h3 className="mt-1.5 font-serif text-[26px] leading-tight text-charcoal sm:mt-2 sm:text-3xl">
-                        {tpl.name}
-                      </h3>
-                      <p className="mt-2 line-clamp-2 text-[13.5px] leading-[1.65] text-graphite sm:mt-3 sm:line-clamp-none sm:text-[14px] sm:leading-[1.75]">
+                  </Link>
+
+                  <div className="flex flex-1 flex-col p-3.5 sm:p-5">
+                    <p className="truncate text-[9px] font-medium uppercase tracking-[0.18em] text-bronze sm:text-[10px] sm:tracking-[0.2em]">
+                      {cat?.title || 'Collection'}
+                    </p>
+                    <h3 className="mb-3 mt-1 line-clamp-1 font-serif text-[19px] leading-snug text-charcoal transition-colors group-hover:text-bronze-deep sm:mb-0 sm:mt-1.5 sm:text-[23px]">
+                      {tpl.name}
+                    </h3>
+                    {tpl.shortDescription && (
+                      <p className="mt-1.5 mb-4 hidden text-[13px] leading-[1.6] text-graphite sm:line-clamp-2 sm:block">
                         {tpl.shortDescription}
                       </p>
-                    </div>
-                    <div className="mt-5 flex items-center gap-2.5 border-t border-beige pt-4 sm:mt-7 sm:gap-3 sm:pt-5">
+                    )}
+
+                    <div className="mt-auto flex flex-col gap-1.5 border-t border-beige pt-3 sm:mt-4 sm:flex-row sm:items-center sm:gap-2 sm:pt-4">
                       <Link
                         to={`/templates/${tpl.slug}`}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-charcoal/20 px-4 py-2.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-charcoal transition-colors hover:border-gold hover:bg-gold-soft/40 sm:flex-none sm:px-5 sm:text-[11px]"
+                        className="inline-flex w-full items-center justify-center rounded-full border border-charcoal/20 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.15em] text-charcoal transition-colors hover:border-gold hover:bg-gold-soft/40 sm:flex-1 sm:py-2 sm:text-[10.5px]"
                       >
                         Preview
                       </Link>
                       <Link
                         to={`/order?template=${tpl.slug}`}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-charcoal px-4 py-2.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-ivory-warm transition-colors hover:bg-bronze-deep sm:flex-none sm:px-5 sm:text-[11px]"
+                        className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-charcoal px-3 py-2 text-[10px] font-medium uppercase tracking-[0.15em] text-ivory-warm transition-colors hover:bg-bronze-deep sm:flex-1 sm:py-2 sm:text-[10.5px]"
                       >
-                        Select
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        <span>Select</span>
+                        <ArrowRight className="h-3 w-3 shrink-0" />
                       </Link>
                     </div>
                   </div>
