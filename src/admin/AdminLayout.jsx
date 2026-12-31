@@ -8,6 +8,7 @@ import {
   Layers,
   LogOut,
   Menu,
+  MessageSquareQuote,
   Package,
   Settings,
   ShoppingBag,
@@ -27,6 +28,7 @@ const SIDEBAR_LINKS = [
   { to: '/admin/categories', label: 'Categories', icon: FolderKanban },
   { to: '/admin/templates', label: 'Templates', icon: Layers },
   { to: '/admin/packages', label: 'Packages', icon: Package },
+  { to: '/admin/feedbacks', label: 'Feedbacks', icon: MessageSquareQuote },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 

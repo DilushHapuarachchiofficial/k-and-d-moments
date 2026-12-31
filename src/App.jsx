@@ -1,6 +1,7 @@
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { AdminCategories } from './admin/AdminCategories.jsx';
+import { AdminFeedbacks } from './admin/AdminFeedbacks.jsx';
 import { AdminLayout } from './admin/AdminLayout.jsx';
 import { AdminLogin } from './admin/AdminLogin.jsx';
 import { AdminOrders } from './admin/AdminOrders.jsx';
@@ -51,6 +52,7 @@ export default function App() {
                   <Route path="categories" element={<AdminCategories />} />
                   <Route path="templates" element={<AdminTemplates />} />
                   <Route path="packages" element={<AdminPackages />} />
+                  <Route path="feedbacks" element={<AdminFeedbacks />} />
                   <Route path="settings" element={<AdminSettings />} />
                 </Route>
               </Routes>

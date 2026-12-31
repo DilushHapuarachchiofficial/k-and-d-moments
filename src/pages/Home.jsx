@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FeedbackSection } from '../components/FeedbackSection.jsx';
 import { PageTransition } from '../components/PageTransition.jsx';
 import { PetalRain } from '../components/PetalRain.jsx';
 import { SectionHeading } from '../components/SectionHeading.jsx';
@@ -620,57 +621,8 @@ export function Home() {
         </div>
       </section>
 
-      {/* ==================== TESTIMONIALS (REAL ONLY) ==================== */}
-      <section className="bg-ivory py-16 sm:py-24 lg:py-28">
-        <div className="container-editorial">
-          <SectionHeading
-            eyebrow="Kind Words"
-            title="Client"
-            italicWord="Reflections"
-            subtitle="We showcase only verified stories shared by real couples and hosts after their celebrations."
-          />
-
-          {SITE_CONFIG.testimonials.length > 0 ? (
-            <div className="mt-14 grid gap-7 md:grid-cols-3">
-              {SITE_CONFIG.testimonials.map((t) => (
-                <blockquote
-                  key={t.id}
-                  className="border border-beige-muted bg-ivory-warm p-8 shadow-card"
-                >
-                  <p className="font-serif text-xl italic leading-relaxed text-charcoal">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                  <footer className="mt-6 border-t border-beige pt-4">
-                    <p className="text-[13px] font-medium text-charcoal">{t.author}</p>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-bronze">{t.event}</p>
-                  </footer>
-                </blockquote>
-              ))}
-            </div>
-          ) : (
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="mx-auto mt-12 max-w-2xl border border-gold/40 bg-ivory-warm/80 px-8 py-12 text-center"
-            >
-              <span className="ornament-diamond mb-5" />
-              <p className="font-serif text-2xl italic text-charcoal">
-                Verified client stories will appear here as our celebrations unfold.
-              </p>
-              <p className="mt-3 text-[13.5px] leading-[1.75] text-graphite">
-                At K &amp; D Moments, we never publish invented reviews. Have we recently crafted
-                an invitation for your special day? We would be honoured to hear from you.
-              </p>
-              <Link to="/contact" className="luxury-link mt-6">
-                <span>Share Your Story</span>
-                <ArrowRight className="h-3.5 w-3.5 text-gold" />
-              </Link>
-            </motion.div>
-          )}
-        </div>
-      </section>
+      {/* ==================== CUSTOMER FEEDBACKS ==================== */}
+      <FeedbackSection />
 
       {/* ==================== CONTACT / FINAL CTA ==================== */}
       <section className="paper-surface border-t border-beige py-24 lg:py-28">
