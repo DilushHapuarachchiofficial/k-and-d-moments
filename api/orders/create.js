@@ -96,7 +96,7 @@ export default async function handler(req, res) {
         .maybeSingle(),
       supabase
         .from('packages')
-        .select('id, name, price_lkr, is_active')
+        .select('id, name, price_lkr, offer_price_lkr, is_active')
         .eq('id', data.packageId)
         .maybeSingle(),
     ]);
@@ -110,6 +110,16 @@ export default async function handler(req, res) {
     if (!pkgRes.data || !pkgRes.data.is_active) {
       return res.status(400).json({ error: 'Selected package is not available.' });
     }
+
+    const normalPrice = Number(pkgRes.data.price_lkr || 0);
+    const rawOffer =
+      pkgRes.data.offer_price_lkr !== null && pkgRes.data.offer_price_lkr !== undefined
+        ? Number(pkgRes.data.offer_price_lkr)
+        : 0;
+    const effectivePrice =
+      normalPrice > 0 && Number.isFinite(rawOffer) && rawOffer > 0 && rawOffer < normalPrice
+        ? rawOffer
+        : normalPrice;
 
     // 3. Insert order with immutable snapshot
     const { data: insertedOrder, error: insertError } = await supabase
@@ -126,7 +136,7 @@ export default async function handler(req, res) {
         category_title_snapshot: catRes.data.title,
         template_name_snapshot: tplRes.data.name,
         package_name_snapshot: pkgRes.data.name,
-        package_price_lkr_snapshot: Number(pkgRes.data.price_lkr),
+        package_price_lkr_snapshot: effectivePrice,
         additional_requirements: data.additionalRequirements || null,
         status: 'New',
       })
@@ -142,7 +152,7 @@ export default async function handler(req, res) {
       order_id: insertedOrder.id,
       item_type: 'package',
       item_name_snapshot: `${tplRes.data.name} — ${pkgRes.data.name}`,
-      unit_price_lkr: Number(pkgRes.data.price_lkr),
+      unit_price_lkr: effectivePrice,
       quantity: 1,
     });
 

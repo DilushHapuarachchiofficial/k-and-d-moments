@@ -168,6 +168,10 @@ export function CatalogProvider({ children }) {
             name: p.name,
             description: p.description || '',
             priceLkr: Number(p.price_lkr ?? 0),
+            offerPriceLkr:
+              p.offer_price_lkr !== null && p.offer_price_lkr !== undefined && Number(p.offer_price_lkr) > 0
+                ? Number(p.offer_price_lkr)
+                : null,
             isPriceSample: Number(p.price_lkr ?? 0) === 0,
             deliveryDetails: p.delivery_details || '',
             isHighlighted: Boolean(p.is_highlighted),
@@ -450,6 +454,16 @@ export function CatalogProvider({ children }) {
     async (payload) => {
       const numericPrice = Number(payload.priceLkr);
       const safePrice = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
+      const numericOffer =
+        payload.offerPriceLkr !== '' &&
+        payload.offerPriceLkr !== null &&
+        payload.offerPriceLkr !== undefined
+          ? Number(payload.offerPriceLkr)
+          : 0;
+      const safeOffer =
+        safePrice > 0 && Number.isFinite(numericOffer) && numericOffer > 0 && numericOffer < safePrice
+          ? numericOffer
+          : null;
       const slug = slugify(payload.slug || payload.name) || generateId('pkg');
       const features = (payload.features || []).map((f) => String(f).trim()).filter(Boolean);
       const categoryIds = Array.isArray(payload.categoryIds) ? payload.categoryIds : [];
@@ -462,6 +476,7 @@ export function CatalogProvider({ children }) {
             name: payload.name.trim(),
             description: payload.description?.trim() || '',
             price_lkr: safePrice,
+            offer_price_lkr: safeOffer,
             delivery_details:
               payload.deliveryDetails?.trim() || 'Ready to share within 3–5 business days',
             card_theme: payload.theme === 'dark' ? 'dark' : 'light',
@@ -505,6 +520,7 @@ export function CatalogProvider({ children }) {
           name: payload.name.trim(),
           description: payload.description?.trim() || '',
           priceLkr: safePrice,
+          offerPriceLkr: safeOffer,
           isPriceSample: safePrice === 0,
           deliveryDetails:
             payload.deliveryDetails?.trim() || 'Ready to share within 3–5 business days',
@@ -531,6 +547,20 @@ export function CatalogProvider({ children }) {
         if (payload.priceLkr !== undefined) {
           const n = Number(payload.priceLkr);
           dbPatch.price_lkr = Number.isFinite(n) && n >= 0 ? n : 0;
+        }
+        if (payload.offerPriceLkr !== undefined) {
+          const rawOff =
+            payload.offerPriceLkr === '' || payload.offerPriceLkr === null
+              ? 0
+              : Number(payload.offerPriceLkr);
+          const effectiveBase =
+            dbPatch.price_lkr !== undefined
+              ? dbPatch.price_lkr
+              : Number(packages.find((pkg) => pkg.id === id)?.priceLkr || 0);
+          dbPatch.offer_price_lkr =
+            effectiveBase > 0 && Number.isFinite(rawOff) && rawOff > 0 && rawOff < effectiveBase
+              ? rawOff
+              : null;
         }
         if (payload.deliveryDetails !== undefined)
           dbPatch.delivery_details = payload.deliveryDetails.trim();
@@ -583,6 +613,19 @@ export function CatalogProvider({ children }) {
             const numericPrice =
               payload.priceLkr !== undefined ? Number(payload.priceLkr) : p.priceLkr;
             const safePrice = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
+            const rawOffVal =
+              payload.offerPriceLkr !== undefined ? payload.offerPriceLkr : p.offerPriceLkr;
+            const numericOffer =
+              rawOffVal === '' || rawOffVal === null || rawOffVal === undefined
+                ? 0
+                : Number(rawOffVal);
+            const safeOffer =
+              safePrice > 0 &&
+              Number.isFinite(numericOffer) &&
+              numericOffer > 0 &&
+              numericOffer < safePrice
+                ? numericOffer
+                : null;
             return {
               ...p,
               ...payload,
@@ -591,6 +634,7 @@ export function CatalogProvider({ children }) {
               description:
                 payload.description !== undefined ? payload.description.trim() : p.description,
               priceLkr: safePrice,
+              offerPriceLkr: safeOffer,
               isPriceSample: safePrice === 0,
               deliveryDetails:
                 payload.deliveryDetails !== undefined
@@ -619,7 +663,7 @@ export function CatalogProvider({ children }) {
           .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99))
       );
     },
-    [loadRemote]
+    [loadRemote, packages]
   );
 
   const deletePackage = useCallback(

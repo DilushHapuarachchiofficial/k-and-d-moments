@@ -15,6 +15,7 @@ import { Link, useParams } from 'react-router-dom';
 import { PageTransition } from '../components/PageTransition.jsx';
 import { useCatalog } from '../hooks/useCatalog.jsx';
 import { formatLKR } from '../utils/currency.js';
+import { getPackagePricing } from '../utils/pricing.js';
 
 export function TemplatePreview() {
   const { slug } = useParams();
@@ -515,8 +516,31 @@ export function TemplatePreview() {
                           {pkg.deliveryDetails}
                         </p>
                       </div>
-                      <span className="shrink-0 font-serif text-lg text-bronze-deep sm:text-xl">
-                        {pkg.priceLkr > 0 ? formatLKR(pkg.priceLkr) : 'Custom LKR'}
+                      <span className="shrink-0 text-right">
+                        {(() => {
+                          const pr = getPackagePricing(pkg);
+                          if (pr.normalPrice <= 0) {
+                            return <span className="font-serif text-lg text-bronze-deep sm:text-xl">Custom LKR</span>;
+                          }
+                          if (pr.hasOffer) {
+                            return (
+                              <>
+                                <span className="block font-serif text-lg leading-tight text-bronze-deep sm:text-xl">
+                                  {formatLKR(pr.offerPrice)}
+                                </span>
+                                <span className="mt-0.5 flex items-center justify-end gap-1.5 text-[10.5px]">
+                                  <span className="text-graphite-muted line-through">
+                                    {formatLKR(pr.normalPrice)}
+                                  </span>
+                                  <span className="rounded-full bg-charcoal px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-gold-light">
+                                    {pr.discountPercent}% OFF
+                                  </span>
+                                </span>
+                              </>
+                            );
+                          }
+                          return <span className="font-serif text-lg text-bronze-deep sm:text-xl">{formatLKR(pr.normalPrice)}</span>;
+                        })()}
                       </span>
                     </Link>
                   ))}

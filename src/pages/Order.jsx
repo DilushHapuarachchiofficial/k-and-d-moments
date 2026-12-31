@@ -22,6 +22,7 @@ import { formatLKR } from '../utils/currency.js';
 import { formatSriLankaDateTime } from '../utils/datetime.js';
 import { orderSubmissionSchema } from '../utils/orderSchema.js';
 import { getPhoneValidationMessage } from '../utils/phoneValidation.js';
+import { getPackagePricing } from '../utils/pricing.js';
 import { downloadOrderReceiptImage } from '../utils/receiptImage.js';
 
 const STEPS = [
@@ -194,11 +195,12 @@ export function Order() {
 
     setSubmitting(true);
     try {
+      const selectedPricing = getPackagePricing(selectedPackage);
       const result = await submitOrder(parsed.data, {
         categoryTitle: selectedCategory?.title || 'Event',
         templateName: selectedTemplate?.name || 'Template',
         packageName: selectedPackage?.name || 'Package',
-        packagePriceLkr: Number(selectedPackage?.priceLkr || 0),
+        packagePriceLkr: selectedPricing.effectivePrice,
       });
       setConfirmation(result);
       setStep(7);
@@ -572,11 +574,40 @@ export function Order() {
                                 isDark ? 'border-ivory-warm/15' : 'border-beige'
                               }`}
                             >
-                              {pkg.priceLkr > 0 ? (
-                                <p className="font-serif text-3xl">{formatLKR(pkg.priceLkr)}</p>
-                              ) : (
-                                <p className="font-serif text-xl italic">Custom LKR Pricing</p>
-                              )}
+                              {(() => {
+                                const pr = getPackagePricing(pkg);
+                                if (pr.normalPrice <= 0) {
+                                  return <p className="font-serif text-xl italic">Custom LKR Pricing</p>;
+                                }
+                                if (pr.hasOffer) {
+                                  return (
+                                    <div>
+                                      <div className="mb-1.5 flex items-center gap-2">
+                                        <span
+                                          className={`text-[13px] line-through ${
+                                            isDark ? 'text-ivory/50' : 'text-graphite-muted'
+                                          }`}
+                                        >
+                                          {formatLKR(pr.normalPrice)}
+                                        </span>
+                                        <span
+                                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                                            isDark
+                                              ? 'bg-gold text-charcoal'
+                                              : 'bg-charcoal text-gold-light'
+                                          }`}
+                                        >
+                                          {pr.discountPercent}% OFF
+                                        </span>
+                                      </div>
+                                      <p className="font-serif text-3xl leading-none">
+                                        {formatLKR(pr.offerPrice)}
+                                      </p>
+                                    </div>
+                                  );
+                                }
+                                return <p className="font-serif text-3xl">{formatLKR(pr.normalPrice)}</p>;
+                              })()}
                             </div>
 
                             <ul className="flex-1 space-y-2.5 text-[13px]">
@@ -666,11 +697,32 @@ export function Order() {
                                 {selectedCategory?.title}
                               </p>
                             </div>
-                            <p className="font-serif text-2xl text-bronze-deep">
-                              {selectedPackage?.priceLkr > 0
-                                ? formatLKR(selectedPackage.priceLkr)
-                                : 'Custom LKR'}
-                            </p>
+                            <div className="text-right">
+                              {(() => {
+                                const pr = getPackagePricing(selectedPackage);
+                                if (pr.normalPrice <= 0) {
+                                  return <p className="font-serif text-2xl text-bronze-deep">Custom LKR</p>;
+                                }
+                                if (pr.hasOffer) {
+                                  return (
+                                    <div>
+                                      <p className="font-serif text-2xl leading-tight text-bronze-deep">
+                                        {formatLKR(pr.offerPrice)}
+                                      </p>
+                                      <p className="mt-0.5 flex items-center justify-end gap-1.5 text-[11px]">
+                                        <span className="text-graphite-muted line-through">
+                                          {formatLKR(pr.normalPrice)}
+                                        </span>
+                                        <span className="rounded-full bg-charcoal px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-gold-light">
+                                          {pr.discountPercent}% OFF
+                                        </span>
+                                      </p>
+                                    </div>
+                                  );
+                                }
+                                return <p className="font-serif text-2xl text-bronze-deep">{formatLKR(pr.normalPrice)}</p>;
+                              })()}
+                            </div>
                           </div>
                           <p className="mt-2 text-[12.5px] text-graphite">
                             {selectedPackage?.deliveryDetails}
@@ -935,11 +987,30 @@ export function Order() {
                         </div>
                         <div className="border-t border-beige pt-3">
                           <p className="text-[11.5px] text-graphite-muted">Package Price</p>
-                          <p className="font-serif text-3xl text-bronze-deep">
-                            {selectedPackage?.priceLkr > 0
-                              ? formatLKR(selectedPackage.priceLkr)
-                              : 'Custom LKR Pricing'}
-                          </p>
+                          {(() => {
+                            const pr = getPackagePricing(selectedPackage);
+                            if (pr.normalPrice <= 0) {
+                              return <p className="font-serif text-3xl text-bronze-deep">Custom LKR Pricing</p>;
+                            }
+                            if (pr.hasOffer) {
+                              return (
+                                <div>
+                                  <div className="mt-0.5 flex items-center gap-2">
+                                    <span className="text-[13.5px] text-graphite-muted line-through">
+                                      {formatLKR(pr.normalPrice)}
+                                    </span>
+                                    <span className="rounded-full bg-charcoal px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-gold-light">
+                                      {pr.discountPercent}% OFF
+                                    </span>
+                                  </div>
+                                  <p className="mt-0.5 font-serif text-3xl text-bronze-deep">
+                                    {formatLKR(pr.offerPrice)}
+                                  </p>
+                                </div>
+                              );
+                            }
+                            return <p className="font-serif text-3xl text-bronze-deep">{formatLKR(pr.normalPrice)}</p>;
+                          })()}
                         </div>
                       </div>
 

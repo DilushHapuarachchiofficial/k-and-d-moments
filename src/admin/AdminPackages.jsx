@@ -13,6 +13,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useCatalog } from '../hooks/useCatalog.jsx';
 import { slugify } from '../utils/adminHelpers.js';
 import { formatLKR } from '../utils/currency.js';
+import { computeOfferPrice, getPackagePricing } from '../utils/pricing.js';
 import {
   AdminField,
   AdminModal,
@@ -27,6 +28,7 @@ const EMPTY_FORM = {
   name: '',
   slug: '',
   priceLkr: '',
+  offerPriceLkr: '',
   description: '',
   deliveryDetails: 'Ready to share within 3–5 business days',
   isHighlighted: false,
@@ -81,6 +83,10 @@ export function AdminPackages() {
       name: pkg.name,
       slug: pkg.slug,
       priceLkr: pkg.priceLkr > 0 ? String(pkg.priceLkr) : '',
+      offerPriceLkr:
+        pkg.offerPriceLkr !== null && pkg.offerPriceLkr !== undefined && pkg.offerPriceLkr > 0
+          ? String(pkg.offerPriceLkr)
+          : '',
       description: pkg.description || '',
       deliveryDetails: pkg.deliveryDetails || '',
       isHighlighted: Boolean(pkg.isHighlighted),
@@ -132,6 +138,17 @@ export function AdminPackages() {
     if (form.priceLkr !== '' && (Number.isNaN(Number(form.priceLkr)) || Number(form.priceLkr) < 0)) {
       nextErrors.priceLkr = 'Enter a valid non-negative LKR amount.';
     }
+    if (form.offerPriceLkr !== '') {
+      const base = Number(form.priceLkr || 0);
+      const off = Number(form.offerPriceLkr);
+      if (Number.isNaN(off) || off <= 0) {
+        nextErrors.offerPriceLkr = 'Enter a valid positive offer price or leave blank.';
+      } else if (base <= 0) {
+        nextErrors.offerPriceLkr = 'Enter a Normal Price first before adding an Offer Price.';
+      } else if (off >= base) {
+        nextErrors.offerPriceLkr = 'Offer price must be lower than the normal price.';
+      }
+    }
 
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
@@ -141,6 +158,7 @@ export function AdminPackages() {
     const payload = {
       ...form,
       priceLkr: form.priceLkr === '' ? 0 : Number(form.priceLkr),
+      offerPriceLkr: form.offerPriceLkr === '' ? null : Number(form.offerPriceLkr),
       features: form.features.map((f) => f.trim()).filter(Boolean),
     };
 
@@ -230,20 +248,51 @@ export function AdminPackages() {
                 isDark ? 'border-ivory-warm/15' : 'border-beige'
               }`}
             >
-              {pkg.priceLkr > 0 ? (
-                <p className="font-serif text-4xl">{formatLKR(pkg.priceLkr)}</p>
-              ) : (
-                <p className="font-serif text-2xl italic">
-                  Price Not Set{' '}
-                  <span
-                    className={`block font-sans text-[11px] not-italic ${
-                      isDark ? 'text-ivory/55' : 'text-graphite-muted'
-                    }`}
-                  >
-                    Click Edit to set LKR price
-                  </span>
-                </p>
-              )}
+              {(() => {
+                const pricing = getPackagePricing(pkg);
+                if (pricing.normalPrice <= 0) {
+                  return (
+                    <p className="font-serif text-2xl italic">
+                      Price Not Set{' '}
+                      <span
+                        className={`block font-sans text-[11px] not-italic ${
+                          isDark ? 'text-ivory/55' : 'text-graphite-muted'
+                        }`}
+                      >
+                        Click Edit to set LKR price
+                      </span>
+                    </p>
+                  );
+                }
+                if (pricing.hasOffer) {
+                  return (
+                    <div>
+                      <div className="mb-1.5 flex items-center gap-2.5">
+                        <span
+                          className={`text-[13px] line-through ${
+                            isDark ? 'text-ivory/50' : 'text-graphite-muted'
+                          }`}
+                        >
+                          {formatLKR(pricing.normalPrice)}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                            isDark
+                              ? 'bg-gold text-charcoal'
+                              : 'bg-charcoal text-gold-light'
+                          }`}
+                        >
+                          {pricing.discountPercent}% OFF
+                        </span>
+                      </div>
+                      <p className="font-serif text-4xl leading-none">
+                        {formatLKR(pricing.offerPrice)}
+                      </p>
+                    </div>
+                  );
+                }
+                return <p className="font-serif text-4xl">{formatLKR(pricing.normalPrice)}</p>;
+              })()}
             </div>
 
             <p
@@ -348,29 +397,29 @@ export function AdminPackages() {
         subtitle="Set your own LKR price, turnaround time, and included features."
       >
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <AdminField label="Package Name" required error={errors.name}>
-              <input
-                type="text"
-                value={form.name}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setForm((prev) => ({
-                    ...prev,
-                    name: val,
-                    slug: editing ? prev.slug : slugify(val),
-                  }));
-                }}
-                placeholder="e.g., Signature Suite"
-                className={adminInputClass}
-              />
-            </AdminField>
+          <AdminField label="Package Name" required error={errors.name}>
+            <input
+              type="text"
+              value={form.name}
+              onChange={(e) => {
+                const val = e.target.value;
+                setForm((prev) => ({
+                  ...prev,
+                  name: val,
+                  slug: editing ? prev.slug : slugify(val),
+                }));
+              }}
+              placeholder="e.g., Signature Suite"
+              className={adminInputClass}
+            />
+          </AdminField>
 
+          <div className="grid gap-5 sm:grid-cols-2">
             <AdminField
-              label="Price (LKR)"
+              label="Normal Price (LKR)"
               hint={
                 form.priceLkr && Number(form.priceLkr) > 0
-                  ? `Preview: ${formatLKR(Number(form.priceLkr))}`
+                  ? `Regular: ${formatLKR(Number(form.priceLkr))}`
                   : 'Leave empty to display "Custom LKR Pricing"'
               }
               error={errors.priceLkr}
@@ -381,12 +430,119 @@ export function AdminPackages() {
                 step="1"
                 inputMode="numeric"
                 value={form.priceLkr}
-                onChange={(e) => setForm((prev) => ({ ...prev, priceLkr: e.target.value }))}
-                placeholder="e.g., 1999 or 12500"
+                onChange={(e) => {
+                  setForm((prev) => ({ ...prev, priceLkr: e.target.value }));
+                  setErrors((prev) => ({ ...prev, priceLkr: undefined, offerPriceLkr: undefined }));
+                }}
+                placeholder="e.g., 2000 or 12500"
+                className={adminInputClass}
+              />
+            </AdminField>
+
+            <AdminField
+              label="Offer Price (LKR) — Optional"
+              hint="Fill in only when running a discount"
+              error={errors.offerPriceLkr}
+            >
+              <input
+                type="number"
+                min={0}
+                step="1"
+                inputMode="numeric"
+                value={form.offerPriceLkr}
+                onChange={(e) => {
+                  setForm((prev) => ({ ...prev, offerPriceLkr: e.target.value }));
+                  setErrors((prev) => ({ ...prev, offerPriceLkr: undefined }));
+                }}
+                placeholder="e.g., 1600"
                 className={adminInputClass}
               />
             </AdminField>
           </div>
+
+          {/* Quick Discount Shortcut Buttons */}
+          {(() => {
+            const livePricing = getPackagePricing({
+              priceLkr: form.priceLkr,
+              offerPriceLkr: form.offerPriceLkr,
+            });
+            const hasBase = livePricing.normalPrice > 0;
+            return (
+              <div className="border border-beige bg-ivory/65 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-bronze">
+                      Quick Offer Shortcuts
+                    </p>
+                    <p className="mt-0.5 text-[11.5px] text-graphite-muted">
+                      {hasBase
+                        ? 'Click a percentage to auto-calculate the offer price from the normal price.'
+                        : 'Enter a Normal Price above to enable discount shortcuts.'}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {[10, 20, 50].map((pct) => {
+                      const calcPrice = computeOfferPrice(livePricing.normalPrice, pct);
+                      const isSelected =
+                        livePricing.hasOffer && livePricing.offerPrice === calcPrice;
+                      return (
+                        <button
+                          key={pct}
+                          type="button"
+                          disabled={!hasBase}
+                          onClick={() => {
+                            setForm((prev) => ({
+                              ...prev,
+                              offerPriceLkr: String(calcPrice),
+                            }));
+                            setErrors((prev) => ({ ...prev, offerPriceLkr: undefined }));
+                          }}
+                          className={`rounded-full border px-3.5 py-1.5 text-[11.5px] font-semibold tracking-[0.06em] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                            isSelected
+                              ? 'border-charcoal bg-charcoal text-gold-light'
+                              : 'border-gold/60 bg-white text-bronze-deep hover:border-charcoal hover:bg-gold-soft/50'
+                          }`}
+                        >
+                          {pct}% OFF
+                        </button>
+                      );
+                    })}
+                    {form.offerPriceLkr !== '' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setForm((prev) => ({ ...prev, offerPriceLkr: '' }));
+                          setErrors((prev) => ({ ...prev, offerPriceLkr: undefined }));
+                        }}
+                        className="rounded-full border border-beige-muted bg-white px-3 py-1.5 text-[11px] font-medium text-graphite hover:border-status-rose hover:text-status-rose"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {livePricing.hasOffer && (
+                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-beige pt-3 text-[12.5px]">
+                    <div className="flex items-center gap-2.5">
+                      <span className="rounded-full bg-charcoal px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-gold-light">
+                        {livePricing.discountPercent}% OFF
+                      </span>
+                      <span className="text-graphite line-through">
+                        {formatLKR(livePricing.normalPrice)}
+                      </span>
+                      <span className="font-semibold text-charcoal">
+                        → {formatLKR(livePricing.offerPrice)}
+                      </span>
+                    </div>
+                    <span className="text-[12px] font-medium text-status-sage">
+                      Customer saves {formatLKR(livePricing.savingsLkr)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           <AdminField label="Package Description">
             <textarea

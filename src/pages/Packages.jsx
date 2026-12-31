@@ -6,6 +6,7 @@ import { PageTransition } from '../components/PageTransition.jsx';
 import { SectionHeading } from '../components/SectionHeading.jsx';
 import { useCatalog } from '../hooks/useCatalog.jsx';
 import { formatLKR } from '../utils/currency.js';
+import { getPackagePricing } from '../utils/pricing.js';
 
 export function Packages() {
   const { packages, categories } = useCatalog();
@@ -208,20 +209,58 @@ export function Packages() {
                               isDark ? 'border-ivory-warm/15' : 'border-beige'
                             }`}
                           >
-                            {pkg.priceLkr > 0 ? (
-                              <p className="font-serif text-4xl">{formatLKR(pkg.priceLkr)}</p>
-                            ) : (
-                              <div>
-                                <p className="font-serif text-2xl italic">Custom LKR Pricing</p>
-                                <p
-                                  className={`mt-1 text-[12px] ${
-                                    isDark ? 'text-ivory/60' : 'text-graphite-muted'
-                                  }`}
-                                >
-                                  Set final LKR price inside Admin Dashboard
-                                </p>
-                              </div>
-                            )}
+                            {(() => {
+                              const pricing = getPackagePricing(pkg);
+                              if (pricing.normalPrice <= 0) {
+                                return (
+                                  <div>
+                                    <p className="font-serif text-2xl italic">Custom LKR Pricing</p>
+                                    <p
+                                      className={`mt-1 text-[12px] ${
+                                        isDark ? 'text-ivory/60' : 'text-graphite-muted'
+                                      }`}
+                                    >
+                                      Set final LKR price inside Admin Dashboard
+                                    </p>
+                                  </div>
+                                );
+                              }
+                              if (pricing.hasOffer) {
+                                return (
+                                  <div>
+                                    <div className="mb-2 flex flex-wrap items-center gap-2.5">
+                                      <span
+                                        className={`text-[14px] line-through ${
+                                          isDark ? 'text-ivory/50' : 'text-graphite-muted'
+                                        }`}
+                                      >
+                                        {formatLKR(pricing.normalPrice)}
+                                      </span>
+                                      <span
+                                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] ${
+                                          isDark
+                                            ? 'bg-gold text-charcoal'
+                                            : 'bg-charcoal text-gold-light'
+                                        }`}
+                                      >
+                                        {pricing.discountPercent}% OFF
+                                      </span>
+                                    </div>
+                                    <p className="font-serif text-4xl leading-none">
+                                      {formatLKR(pricing.offerPrice)}
+                                    </p>
+                                    <p
+                                      className={`mt-2 text-[12px] font-medium ${
+                                        isDark ? 'text-gold-light/90' : 'text-status-sage'
+                                      }`}
+                                    >
+                                      Save {formatLKR(pricing.savingsLkr)}
+                                    </p>
+                                  </div>
+                                );
+                              }
+                              return <p className="font-serif text-4xl">{formatLKR(pricing.normalPrice)}</p>;
+                            })()}
                           </div>
 
                           <p
@@ -308,7 +347,14 @@ export function Packages() {
                                     >
                                       {pkg.name}
                                       <span className="mt-0.5 block font-sans text-[11px] text-bronze">
-                                        {pkg.priceLkr > 0 ? formatLKR(pkg.priceLkr) : 'Custom LKR'}
+                                        {(() => {
+                                          const pr = getPackagePricing(pkg);
+                                          if (pr.normalPrice <= 0) return 'Custom LKR';
+                                          if (pr.hasOffer) {
+                                            return `${formatLKR(pr.offerPrice)} (${pr.discountPercent}% OFF)`;
+                                          }
+                                          return formatLKR(pr.normalPrice);
+                                        })()}
                                       </span>
                                     </th>
                                   ))}
