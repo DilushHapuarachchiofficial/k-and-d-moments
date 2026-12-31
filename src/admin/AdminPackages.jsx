@@ -36,11 +36,10 @@ const EMPTY_FORM = {
   isActive: true,
   sortOrder: 1,
   features: [''],
-  categoryIds: [],
 };
 
 export function AdminPackages() {
-  const { packages, categories, addPackage, updatePackage, deletePackage, movePackage } =
+  const { packages, addPackage, updatePackage, deletePackage, movePackage } =
     useCatalog();
   const [searchParams, setSearchParams] = useSearchParams();
   const [modalOpen, setModalOpen] = useState(false);
@@ -70,7 +69,6 @@ export function AdminPackages() {
     setForm({
       ...EMPTY_FORM,
       sortOrder: packages.length + 1,
-      categoryIds: categories.map((c) => c.id),
       features: ['Customised names, date & wording', 'Mobile-optimised digital format'],
     });
     setErrors({});
@@ -94,7 +92,6 @@ export function AdminPackages() {
       isActive: Boolean(pkg.isActive),
       sortOrder: pkg.sortOrder ?? 1,
       features: pkg.features?.length ? [...pkg.features] : [''],
-      categoryIds: pkg.categoryIds?.length ? [...pkg.categoryIds] : categories.map((c) => c.id),
     });
     setErrors({});
     setModalOpen(true);
@@ -117,18 +114,6 @@ export function AdminPackages() {
       ...prev,
       features: prev.features.filter((_, i) => i !== index),
     }));
-  };
-
-  const toggleCategory = (catId) => {
-    setForm((prev) => {
-      const exists = prev.categoryIds.includes(catId);
-      return {
-        ...prev,
-        categoryIds: exists
-          ? prev.categoryIds.filter((id) => id !== catId)
-          : [...prev.categoryIds, catId],
-      };
-    });
   };
 
   const handleSubmit = async (e) => {
@@ -195,8 +180,8 @@ export function AdminPackages() {
             Studio <span className="italic text-bronze">Packages</span>
           </h1>
           <p className="mt-1.5 text-[14px] text-graphite">
-            Create or edit packages, set prices in LKR, define included features, and assign event
-            categories without touching code.
+            Create or edit packages, set prices in LKR, and define included features used across
+            all event categories.
           </p>
         </div>
         <button type="button" onClick={openCreate} className="btn-primary shrink-0">
@@ -234,18 +219,6 @@ export function AdminPackages() {
                   Order #{pkg.sortOrder} · {isDark ? 'Dark' : 'Light'}
                 </p>
                 <h3 className="mt-1 font-serif text-3xl">{pkg.name}</h3>
-                <p
-                  className={`mt-1 text-[10.5px] uppercase tracking-[0.16em] ${
-                    isDark ? 'text-gold-light/80' : 'text-bronze'
-                  }`}
-                >
-                  {pkg.categoryIds?.length
-                    ? pkg.categoryIds
-                        .map((cid) => categories.find((c) => c.id === cid)?.title)
-                        .filter(Boolean)
-                        .join(' · ') || 'Unassigned'
-                    : 'All Categories'}
-                </p>
               </div>
               <StatusPill active={pkg.isActive} />
             </div>
@@ -602,31 +575,6 @@ export function AdminPackages() {
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Feature</span>
               </button>
-            </div>
-          </AdminField>
-
-          <AdminField
-            label="Assign to Event Categories"
-            hint="On the Packages page, this package will appear grouped under each selected category."
-          >
-            <div className="flex flex-wrap gap-2">
-              {categories.map((cat) => {
-                const selected = form.categoryIds.includes(cat.id);
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => toggleCategory(cat.id)}
-                    className={`rounded-full border px-3.5 py-1.5 text-[11.5px] font-medium transition-colors ${
-                      selected
-                        ? 'border-charcoal bg-charcoal text-gold-light'
-                        : 'border-beige-muted bg-white text-graphite hover:border-gold'
-                    }`}
-                  >
-                    {cat.title}
-                  </button>
-                );
-              })}
             </div>
           </AdminField>
 

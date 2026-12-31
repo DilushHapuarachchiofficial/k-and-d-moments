@@ -108,14 +108,12 @@ export function Order() {
 
   const packagesForSelection = useMemo(() => {
     return activePackages.filter((pkg) => {
-      const catMatch =
-        !categoryId || !pkg.categoryIds?.length || pkg.categoryIds.includes(categoryId);
       const tplMatch =
         !selectedTemplate?.availablePackageIds?.length ||
         selectedTemplate.availablePackageIds.includes(pkg.id);
-      return catMatch && tplMatch;
+      return tplMatch;
     });
-  }, [activePackages, categoryId, selectedTemplate]);
+  }, [activePackages, selectedTemplate]);
 
   const goTo = (nextStep) => {
     setSubmitError('');
