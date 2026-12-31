@@ -1,5 +1,5 @@
 import { RotateCcw, Save } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useCatalog } from '../hooks/useCatalog.jsx';
 import {
   AdminField,
@@ -14,14 +14,22 @@ export function AdminSettings() {
   const [resetOpen, setResetOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
+  useEffect(() => {
+    setForm(settings);
+  }, [settings]);
+
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3200);
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    updateSettings(form);
+    const res = await updateSettings(form);
+    if (res?.error) {
+      showToast(res.error, 'error');
+      return;
+    }
     showToast('Studio settings saved.');
   };
 

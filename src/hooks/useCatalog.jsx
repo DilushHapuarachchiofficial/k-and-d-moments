@@ -707,24 +707,27 @@ export function CatalogProvider({ children }) {
   );
 
   // ---------- SETTINGS ----------
-  const updateSettings = useCallback(async (payload) => {
-    setSettings((prev) => {
-      const next = { ...prev, ...payload };
+  const updateSettings = useCallback(
+    async (payload) => {
+      const next = { ...settings, ...payload };
       if (isSupabaseConfigured && supabase) {
-        supabase
-          .from('site_settings')
-          .upsert({
-            key: 'brand_profile',
-            value: next,
-            updated_at: new Date().toISOString(),
-          })
-          .then(({ error }) => {
-            if (error) setStorageWarning(error.message || 'Could not save settings to Supabase.');
-          });
+        const { error } = await supabase.from('site_settings').upsert({
+          key: 'brand_profile',
+          value: next,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) {
+          const msg = error.message || 'Could not save settings to Supabase.';
+          setStorageWarning(msg);
+          return { error: msg };
+        }
+        setStorageWarning('');
       }
-      return next;
-    });
-  }, []);
+      setSettings(next);
+      return { error: null };
+    },
+    [settings]
+  );
 
   const resetToSeed = useCallback(() => {
     if (isSupabaseConfigured) return;
