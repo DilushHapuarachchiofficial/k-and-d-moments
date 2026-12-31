@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   ArrowUp,
+  Check,
   Eye,
   EyeOff,
   Pencil,
@@ -30,11 +31,19 @@ const EMPTY_FORM = {
   coverImage: '/images/hero-suite.jpg',
   sortOrder: 1,
   isActive: true,
+  packageIds: [],
 };
 
 export function AdminCategories() {
-  const { categories, templates, addCategory, updateCategory, deleteCategory, moveCategory } =
-    useCatalog();
+  const {
+    categories,
+    templates,
+    packages,
+    addCategory,
+    updateCategory,
+    deleteCategory,
+    moveCategory,
+  } = useCatalog();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
@@ -58,6 +67,7 @@ export function AdminCategories() {
   }, [searchParams]);
 
   const sorted = [...categories].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+  const sortedPackages = [...packages].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
   const filtered = sorted.filter(
     (c) =>
       c.title.toLowerCase().includes(query.toLowerCase()) ||
@@ -66,13 +76,18 @@ export function AdminCategories() {
 
   const openCreate = () => {
     setEditing(null);
-    setForm({ ...EMPTY_FORM, sortOrder: categories.length + 1 });
+    setForm({
+      ...EMPTY_FORM,
+      sortOrder: categories.length + 1,
+      packageIds: sortedPackages.filter((p) => p.isActive).map((p) => p.id),
+    });
     setErrors({});
     setModalOpen(true);
   };
 
   const openEdit = (cat) => {
     setEditing(cat);
+    const existingPkgIds = Array.isArray(cat.packageIds) ? cat.packageIds : [];
     setForm({
       title: cat.title,
       slug: cat.slug,
@@ -80,29 +95,54 @@ export function AdminCategories() {
       coverImage: cat.coverImage || '',
       sortOrder: cat.sortOrder ?? 1,
       isActive: Boolean(cat.isActive),
+      packageIds:
+        existingPkgIds.length > 0
+          ? existingPkgIds
+          : sortedPackages.filter((p) => p.isActive).map((p) => p.id),
     });
     setErrors({});
     setModalOpen(true);
   };
 
-  const handleSubmit = (e) => {
+  const togglePackage = (pkgId) => {
+    setForm((prev) => {
+      const exists = prev.packageIds.includes(pkgId);
+      const next = exists
+        ? prev.packageIds.filter((id) => id !== pkgId)
+        : [...prev.packageIds, pkgId];
+      return { ...prev, packageIds: next };
+    });
+    setErrors((prev) => ({ ...prev, packageIds: undefined }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = {};
     if (!form.title.trim()) nextErrors.title = 'Category title is required.';
     if (!form.coverImage.trim()) nextErrors.coverImage = 'Please provide a cover image URL or upload one.';
+    if (sortedPackages.length > 0 && form.packageIds.length === 0) {
+      nextErrors.packageIds = 'Select at least one package for this category.';
+    }
 
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
       return;
     }
 
-    if (editing) {
-      updateCategory(editing.id, form);
-      showToast(`Updated "${form.title.trim()}" category.`);
-    } else {
-      addCategory(form);
-      showToast(`Added "${form.title.trim()}" category.`);
+    const result = editing
+      ? await updateCategory(editing.id, form)
+      : await addCategory(form);
+
+    if (result?.error) {
+      showToast(result.error, 'error');
+      return;
     }
+
+    showToast(
+      editing
+        ? `Updated "${form.title.trim()}" category.`
+        : `Added "${form.title.trim()}" category.`
+    );
     setModalOpen(false);
   };
 
@@ -156,6 +196,9 @@ export function AdminCategories() {
           <div className="divide-y divide-beige">
             {filtered.map((cat, idx) => {
               const tplCount = templates.filter((t) => t.categoryId === cat.id).length;
+              const assignedPkgNames = (cat.packageIds || [])
+                .map((pid) => sortedPackages.find((p) => p.id === pid)?.name)
+                .filter(Boolean);
               return (
                 <div
                   key={cat.id}
@@ -181,6 +224,23 @@ export function AdminCategories() {
                         Slug: {cat.slug} · {tplCount} {tplCount === 1 ? 'template' : 'templates'} ·
                         Order #{cat.sortOrder}
                       </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-bronze">
+                          Packages:
+                        </span>
+                        {assignedPkgNames.length > 0 ? (
+                          assignedPkgNames.map((name) => (
+                            <span
+                              key={name}
+                              className="rounded-full border border-gold/45 bg-gold-soft/45 px-2.5 py-0.5 text-[10.5px] font-medium text-bronze-deep"
+                            >
+                              {name}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-[11px] text-graphite-muted">All active</span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -297,6 +357,44 @@ export function AdminCategories() {
               onChange={(val) => setForm((prev) => ({ ...prev, coverImage: val }))}
               onError={(msg) => showToast(msg, 'error')}
             />
+          </AdminField>
+
+          <AdminField
+            label="Available Packages for This Category"
+            required={sortedPackages.length > 0}
+            hint="Only selected packages will appear when customers view or order templates in this category."
+            error={errors.packageIds}
+          >
+            {sortedPackages.length === 0 ? (
+              <p className="text-[12.5px] text-graphite-muted">
+                No packages created yet. Add packages inside Admin → Packages first.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {sortedPackages.map((pkg) => {
+                  const selected = form.packageIds.includes(pkg.id);
+                  return (
+                    <button
+                      key={pkg.id}
+                      type="button"
+                      onClick={() => togglePackage(pkg.id)}
+                      aria-pressed={selected}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[12px] font-medium transition-colors ${
+                        selected
+                          ? 'border-charcoal bg-charcoal text-gold-light'
+                          : 'border-beige-muted bg-white text-graphite hover:border-gold hover:text-charcoal'
+                      }`}
+                    >
+                      {selected && <Check className="h-3.5 w-3.5" />}
+                      <span>{pkg.name}</span>
+                      {!pkg.isActive && (
+                        <span className="text-[10px] opacity-65">(Hidden)</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </AdminField>
 
           <div className="grid gap-5 sm:grid-cols-2">

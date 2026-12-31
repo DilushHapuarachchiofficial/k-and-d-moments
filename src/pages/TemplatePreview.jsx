@@ -55,12 +55,15 @@ export function TemplatePreview() {
   }
 
   const category = categories.find((c) => c.id === template.categoryId);
+  const categoryPkgIds = category?.packageIds?.length ? category.packageIds : null;
   const availablePkgs = packages
-    .filter(
-      (p) =>
-        p.isActive &&
-        (!template.availablePackageIds?.length || template.availablePackageIds.includes(p.id))
-    )
+    .filter((p) => {
+      if (!p.isActive) return false;
+      const catMatch = !categoryPkgIds || categoryPkgIds.includes(p.id);
+      const tplMatch =
+        !template.availablePackageIds?.length || template.availablePackageIds.includes(p.id);
+      return catMatch && tplMatch;
+    })
     .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
   const isDarkTheme = template.slug.includes('nocturne') || template.slug.includes('laurel');
@@ -507,11 +510,6 @@ export function TemplatePreview() {
                         <p className="font-serif text-[22px] leading-tight text-charcoal sm:text-2xl">
                           {pkg.name}
                         </p>
-                        {category?.title && (
-                          <p className="mt-0.5 text-[9.5px] font-medium uppercase tracking-[0.18em] text-bronze sm:text-[10px] sm:tracking-[0.2em]">
-                            {category.title}
-                          </p>
-                        )}
                         <p className="mt-1 truncate text-[11.5px] text-graphite-muted sm:text-[12px]">
                           {pkg.deliveryDetails}
                         </p>

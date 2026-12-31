@@ -107,13 +107,17 @@ export function Order() {
   }, [activeTemplates, categoryId]);
 
   const packagesForSelection = useMemo(() => {
+    const categoryPkgIds = selectedCategory?.packageIds?.length
+      ? selectedCategory.packageIds
+      : null;
     return activePackages.filter((pkg) => {
+      const catMatch = !categoryPkgIds || categoryPkgIds.includes(pkg.id);
       const tplMatch =
         !selectedTemplate?.availablePackageIds?.length ||
         selectedTemplate.availablePackageIds.includes(pkg.id);
-      return tplMatch;
+      return catMatch && tplMatch;
     });
-  }, [activePackages, selectedTemplate]);
+  }, [activePackages, selectedCategory, selectedTemplate]);
 
   const goTo = (nextStep) => {
     setSubmitError('');

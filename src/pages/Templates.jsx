@@ -190,9 +190,16 @@ export function Templates() {
             <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
               {filteredTemplates.map((tpl, idx) => {
                 const cat = categoryMap[tpl.categoryId];
-                const availablePkgs = (tpl.availablePackageIds || [])
-                  .map((id) => packageMap[id])
-                  .filter(Boolean);
+                const catPkgIds = cat?.packageIds?.length ? cat.packageIds : null;
+                const availablePkgs = Object.values(packageMap)
+                  .filter((p) => {
+                    if (!p?.isActive) return false;
+                    const catMatch = !catPkgIds || catPkgIds.includes(p.id);
+                    const tplMatch =
+                      !tpl.availablePackageIds?.length || tpl.availablePackageIds.includes(p.id);
+                    return catMatch && tplMatch;
+                  })
+                  .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
 
                 return (
                   <motion.article

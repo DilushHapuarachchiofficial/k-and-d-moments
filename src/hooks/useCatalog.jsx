@@ -113,6 +113,14 @@ export function CatalogProvider({ children }) {
         supabase.from('site_settings').select('value').eq('key', 'brand_profile').maybeSingle(),
       ]);
 
+      const pkgsByCat = {};
+      if (!pkgCatRes.error && pkgCatRes.data) {
+        pkgCatRes.data.forEach((pc) => {
+          pkgsByCat[pc.category_id] = pkgsByCat[pc.category_id] || [];
+          pkgsByCat[pc.category_id].push(pc.package_id);
+        });
+      }
+
       if (!catRes.error && catRes.data) {
         setCategories(
           catRes.data.map((c) => ({
@@ -123,6 +131,7 @@ export function CatalogProvider({ children }) {
             coverImage: c.cover_image_url || '/images/hero-suite.jpg',
             sortOrder: c.sort_order ?? 1,
             isActive: Boolean(c.is_active),
+            packageIds: pkgsByCat[c.id] || [],
           }))
         );
       }
@@ -219,36 +228,60 @@ export function CatalogProvider({ children }) {
     async (payload) => {
       const slug = slugify(payload.slug || payload.title) || generateId('cat');
       const sortOrder = Number(payload.sortOrder) || categories.length + 1;
+      const packageIds = Array.isArray(payload.packageIds) ? payload.packageIds : [];
 
       if (isSupabaseConfigured && supabase) {
-        const { error } = await supabase.from('event_categories').insert({
-          slug,
-          title: payload.title.trim(),
-          description: payload.description?.trim() || '',
-          cover_image_url: payload.coverImage?.trim() || '/images/hero-suite.jpg',
-          sort_order: sortOrder,
-          is_active: payload.isActive ?? true,
-        });
-        if (error) {
-          setStorageWarning(error.message || 'Could not save category to Supabase.');
-          return;
+        const { data: inserted, error } = await supabase
+          .from('event_categories')
+          .insert({
+            slug,
+            title: payload.title.trim(),
+            description: payload.description?.trim() || '',
+            cover_image_url: payload.coverImage?.trim() || '/images/hero-suite.jpg',
+            sort_order: sortOrder,
+            is_active: payload.isActive ?? true,
+          })
+          .select('id')
+          .single();
+        if (error || !inserted) {
+          const msg = error?.message || 'Could not save category to Supabase.';
+          setStorageWarning(msg);
+          return { error: msg };
+        }
+        if (packageIds.length) {
+          const { error: linkError } = await supabase.from('package_categories').insert(
+            packageIds.map((pkgId) => ({
+              package_id: pkgId,
+              category_id: inserted.id,
+            }))
+          );
+          if (linkError) {
+            const msg = linkError.message || 'Category saved, but could not assign packages.';
+            setStorageWarning(msg);
+            await loadRemote();
+            return { error: msg };
+          }
         }
         await loadRemote();
-        return;
+        setStorageWarning('');
+        return { error: null };
       }
 
+      const newId = generateId('cat');
       setCategories((prev) => {
         const next = {
-          id: generateId('cat'),
+          id: newId,
           slug,
           title: payload.title.trim(),
           description: payload.description?.trim() || '',
           coverImage: payload.coverImage?.trim() || '/images/hero-suite.jpg',
           sortOrder,
           isActive: payload.isActive ?? true,
+          packageIds,
         };
         return [...prev, next].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
       });
+      return { error: null };
     },
     [categories.length, loadRemote]
   );
@@ -266,11 +299,39 @@ export function CatalogProvider({ children }) {
 
         const { error } = await supabase.from('event_categories').update(dbPatch).eq('id', id);
         if (error) {
-          setStorageWarning(error.message || 'Could not update category in Supabase.');
-          return;
+          const msg = error.message || 'Could not update category in Supabase.';
+          setStorageWarning(msg);
+          return { error: msg };
         }
+
+        if (payload.packageIds !== undefined) {
+          const { error: delError } = await supabase
+            .from('package_categories')
+            .delete()
+            .eq('category_id', id);
+          if (delError) {
+            const msg = delError.message || 'Could not update assigned packages.';
+            setStorageWarning(msg);
+            return { error: msg };
+          }
+          if (payload.packageIds.length) {
+            const { error: insError } = await supabase.from('package_categories').insert(
+              payload.packageIds.map((pkgId) => ({
+                package_id: pkgId,
+                category_id: id,
+              }))
+            );
+            if (insError) {
+              const msg = insError.message || 'Could not save assigned packages.';
+              setStorageWarning(msg);
+              return { error: msg };
+            }
+          }
+        }
+
         await loadRemote();
-        return;
+        setStorageWarning('');
+        return { error: null };
       }
 
       setCategories((prev) =>
@@ -289,11 +350,14 @@ export function CatalogProvider({ children }) {
                     payload.sortOrder !== undefined
                       ? Number(payload.sortOrder) || c.sortOrder
                       : c.sortOrder,
+                  packageIds:
+                    payload.packageIds !== undefined ? payload.packageIds : c.packageIds || [],
                 }
               : c
           )
           .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99))
       );
+      return { error: null };
     },
     [loadRemote]
   );
