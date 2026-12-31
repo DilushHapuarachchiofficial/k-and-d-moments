@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -11,7 +11,7 @@ import {
   Smartphone,
   Sparkles,
 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageTransition } from '../components/PageTransition.jsx';
 import { PetalRain } from '../components/PetalRain.jsx';
@@ -20,6 +20,8 @@ import { SITE_CONFIG } from '../data/siteConfig.js';
 import { useCatalog } from '../hooks/useCatalog.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const HERO_WORDS = ['Invited', 'Crafted', 'Shared', 'Framed', 'Honoured'];
 
 const HOW_IT_WORKS = [
   {
@@ -81,6 +83,7 @@ export function Home() {
   const heroContentRef = useRef(null);
   const heroFrameRef = useRef(null);
   const heroCueRef = useRef(null);
+  const [wordIndex, setWordIndex] = useState(0);
   const { categories, templates, settings } = useCatalog();
 
   const visibleCategories = [...categories]
@@ -88,6 +91,17 @@ export function Home() {
     .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
   const categoryMap = Object.fromEntries(categories.map((c) => [c.id, c]));
   const featuredTemplates = templates.filter((t) => t.isFeatured && t.isActive).slice(0, 4);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const timer = window.setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % HERO_WORDS.length);
+    }, 3200);
+
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -201,7 +215,7 @@ export function Home() {
         />
 
         <div ref={heroContentRef} className="container-editorial relative z-10 pb-8 sm:pb-10">
-          <div className="mx-auto max-w-3xl text-center sm:mx-0 sm:text-left">
+          <div className="mx-auto max-w-4xl text-center sm:mx-0 sm:text-left">
             <div className="hero-reveal mb-5 flex items-center justify-center gap-3 sm:mb-6 sm:justify-start sm:gap-3.5">
               <span className="hero-line hidden h-px w-10 bg-gold sm:inline-block" />
               <p className="text-[9.5px] font-medium uppercase tracking-[0.22em] text-gold-light sm:text-[11px] sm:tracking-[0.28em]">
@@ -209,9 +223,23 @@ export function Home() {
               </p>
             </div>
 
-            <h1 className="hero-reveal font-serif text-[clamp(2.9rem,9.5vw,6.2rem)] font-normal leading-[1.02] tracking-[-0.02em] text-ivory-warm sm:leading-[0.98]">
+            <h1 className="hero-reveal font-serif text-[clamp(2.8rem,9.2vw,6.2rem)] font-normal leading-[1.04] tracking-[-0.02em] text-ivory-warm sm:leading-[1.0]">
               Celebrations, <br />
-              Artfully <span className="italic text-gold-light">Invited</span>
+              Artfully{' '}
+              <span className="relative inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={HERO_WORDS[wordIndex]}
+                    initial={{ y: '85%', opacity: 0, filter: 'blur(4px)' }}
+                    animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
+                    exit={{ y: '-85%', opacity: 0, filter: 'blur(4px)' }}
+                    transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                    className="inline-block italic text-gold-light"
+                  >
+                    {HERO_WORDS[wordIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
             </h1>
 
             {/* Concise, airy line on mobile; fuller editorial intro on tablet/desktop */}
